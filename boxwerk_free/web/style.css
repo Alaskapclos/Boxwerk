@@ -146,6 +146,23 @@ header button:focus-visible{outline:3px solid #ffdb82;outline-offset:2px}
  header>button{font-size:12px;padding:5px 7px}
 }
 
+.previewMode{display:flex;align-items:center;gap:7px;margin:0 0 0 auto;font-size:13px;font-weight:600;flex-wrap:wrap}
+.previewMode select{width:auto;padding:6px;color:var(--green);background:#eff8ed}
+.buildActions{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;max-width:100%}
+.buildActions #testHandle,.buildActions #cancel{grid-column:1/-1;margin:0}
+#calculate,#exportSTL{min-height:52px;font-weight:720;font-size:16px;border-radius:12px;padding:12px 16px}
+#calculate{background:#10614c;border:1px solid #0e543f;box-shadow:0 3px 6px #103d3526}
+#calculate:enabled:hover{background:#094636}
+#exportSTL{background:#d6f59d;color:#163f34;display:flex;align-items:center;justify-content:center;gap:8px;border-color:#95bb63}
+#exportSTL:enabled:hover{background:#bce974}
+#exportSTL:disabled{opacity:1;color:#66756e;background:#edf1ee;border-color:#d6ded9}
+#exportDialog{width:min(460px,94vw);padding:22px}
+#exportDialog form{float:right}
+#exportParts{display:grid;gap:7px}
+#exportZip{background:var(--green);color:white;margin-top:12px;width:100%}
+@media(max-width:1100px){.buildActions{width:100%}.previewMode{margin-left:0}}
+@media(max-width:600px){#calculate,#exportSTL{font-size:14px;padding:9px 5px}#exportSTL svg{display:none}.buildActions{grid-template-columns:1.25fr 1fr}}
+
 #alphaBadge{background:#d5f59d;color:#163f34;letter-spacing:.04em;font-size:12px;padding:4px 8px;vertical-align:middle;border:0}
 #alphaBadge:hover{background:#efffcf}
 .infoBox{width:min(610px,94vw);padding:0 24px 22px;max-height:84dvh;line-height:1.55;overflow-wrap:anywhere}

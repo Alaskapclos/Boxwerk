@@ -58,6 +58,11 @@ export function viewer(element,live=false){
   $('liveHome').onclick=()=>{direction=initial;fit();paint()};
   return {sketch};
  }
+ // Retain the chosen viewing angle when a sketch is replaced by the precise mesh.
+ controls.addEventListener('end',()=>{
+  const offset=camera.position.clone().sub(controls.target);
+  if(offset.lengthSq()>0)direction=offset.normalize().toArray();
+ });
  renderer.setAnimationLoop(()=>{if(element.clientWidth){controls.update();renderer.render(scene,camera)}});
  for(const [id,dir] of Object.entries({home:direction,top:[0,1,.0001],front:[0,0,1],back:[0,0,-1],side:[1,0,0]})){
   $(id).onclick=()=>{direction=dir;fit()};

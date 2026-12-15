@@ -346,7 +346,9 @@
 <p id="draftStatus" class="note" role="status"></p>
 <details><summary>Druck und Montage</summary><p class="note">Zum Öffnen eines Schnapprands die Deckellasche vorsichtig anheben; der Rand gibt elastisch nach. Größerer Rastüberstand hält strammer. Neue Passungen zuerst an einer kleinen Probe prüfen. Beim separaten Klappriegel die obere Lasche vorsichtig nach vorne ziehen und den Riegel aufklappen. Nur der Klappdeckel besitzt ein Scharnier: Beim Filamentscharnier 1,75-mm-Filament über die runde Mündung unter der rechten geschlossenen Deckel-Endrolle in den gebogenen Kanal führen und bis zum linken Anschlag schieben. Je nach Anbindung sitzen die Lager am Rand oder kurz außerhalb. Zum Herausziehen einen Überstand lassen; eine Auszugssicherung fehlt noch. Alternativ durchgehenden 3-mm-Metallstab verwenden. Riegel, Fangnase und Griffpins benötigen örtlich Stützmaterial. Eine optionale TPU-Dichtung steht beim Klappriegel zur Verfügung. Der neue umlaufende Schnapprand des abnehmbaren Deckels und das kompakte Schnappscharnier sind noch praktisch zu prüfen.</p></details>
 </aside><section class="workspace">
-<nav><button id="modelTab" aria-pressed="true">3D-Modell</button><button id="planTab">Fachplan</button><button id="printTab">Druck vorbereiten</button></nav>
+<nav><button id="modelTab" aria-pressed="true">3D-Modell</button><button id="planTab">Fachplan</button><button id="printTab">Druck vorbereiten</button><label class="previewMode">3D-Vorschau<select id="autoPreview">
+<option value="live">Live bei Änderungen</option><option value="templates">Nur bei Vorlagen</option><option value="manual">Manuell</option>
+</select></label></nav>
 <section id="modelPage">
 <div class="view-title"><button id="viewAll" disabled>Gesamt</button><button id="viewPip" type="button" disabled hidden>Druckpaar</button><button id="viewBody" type="button" disabled>Unterteil</button><button id="viewLid" type="button" disabled>Deckel</button><button id="viewSeal" type="button" disabled>TPU-Dichtung</button><button id="viewLatch" type="button" disabled>Riegel</button><button id="viewHandle" type="button" disabled>Griff</button><button id="viewMounts" type="button" disabled>Griffhalter-Probe</button></div>
 <div id="stage"><div id="viewer"></div><div id="extent"></div><div id="badge">Entwurf</div></div>
@@ -380,8 +382,16 @@
 <p>Eine Druckdatei öffnen und die gewünschten Flächen auswählen. Die Ausgangsdatei bleibt erhalten.</p>
 <div id="transfer" class="tools"></div><p id="transferNote" role="status"></p>
 <div id="textures" class="tools"></div><a id="bumpLink" href="./static/bumpmesh/index.html" target="_blank" rel="noopener">BumpMesh ohne Entwurf öffnen</a> · <a href="./source.zip">Quellcode und Lizenzen</a></section>
-<div class="actions"><div><div id="dimensions"></div><p id="status" role="status">Lokale Berechnung wird geladen …</p><button id="fix" hidden>6,4 mm übernehmen</button></div><div><button id="cancel" type="button" hidden>Berechnung abbrechen</button><button type="submit" form="design" class="primary" id="calculate" disabled>Box und Deckel berechnen</button><button type="button" class="secondary" id="testHandle" disabled>Nur Griffprobe berechnen</button></div></div>
+<div class="actions"><div><div id="dimensions"></div><p id="status" role="status">Lokale Berechnung wird geladen …</p><button id="fix" hidden>6,4 mm übernehmen</button></div><div class="buildActions"><button id="cancel" type="button" hidden>Berechnung abbrechen</button><button type="submit" form="design" class="primary" id="calculate" disabled>Box und Deckel berechnen</button>
+<button id="exportSTL" type="button" disabled title="Nach der Berechnung verfügbar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>STL exportieren</button>
+<button type="button" class="secondary" id="testHandle" disabled>Nur Griffprobe berechnen</button></div></div>
 </section></main>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+<form method="dialog"><button aria-label="Export schließen">Schließen</button></form>
+<h2 id="exportTitle">STL exportieren</h2>
+<p>Wähle ein Druckteil oder lade alle Teile zusammen herunter.</p>
+<div id="exportParts"></div><button id="exportZip" type="button">Alle Teile als ZIP</button>
+</dialog>
 <dialog id="library" aria-label="Vorlagen und Projekte">
 <div class="libraryTop"><div class="libraryNav">
 <button id="showTemplates" aria-controls="galleryPanel">Vorlagen</button>

@@ -143,6 +143,9 @@ function attachTextures(printable,result){
 }
 let savedPrint=null;
 function invalidate(){
+ stopPreview();
+ $('exportDialog').close();$('exportParts').replaceChildren();
+ $('exportSTL').disabled=true;$('exportSTL').title='Nach der Berechnung verfügbar';
  for(const guide of form.querySelectorAll('.measureGuide'))guide.hidden=true;
  savedPrint=null;
  $('liveLabel').textContent='Entwurf wird geprüft';
@@ -565,11 +568,11 @@ function fill(d){design=structuredClone(d);for(const input of form.elements)if(i
 $('rimPreset').onclick=()=>{if(busy)return;read();fill({...design,rim_construction:'recessed',rim_hold:.2,rim_height_factor:6,rim_height_mode:'factor',rim_clearance:.03,rim_joint_gap:.1,rim_inverted:true});update()};
 function saveLocal(d){remember(d)}
 function setBusy(value){busy=value;$('fields').disabled=value;for(const id of ['calculate','testHandle','splitX','splitY','clear','saveDesign','loadDesign','rimPreset'])$(id).disabled=value;controls()}
-async function update(report=true,persist=true){
+async function update(report=true,persist=true,editStarted=false){
  clearTimeout(editTimer);if(busy||!design)return;const run=++generation;invalidate();read();controls();
  try{if(!check())return;
   const data=await local('layout',structuredClone(design));if(run!==generation)return;
-  draw(data);if(persist)saveLocal(data.design);status.textContent='Aufteilung bereit. Modell bei Bedarf neu berechnen.';
+  draw(data);if(persist)saveLocal(data.design);status.textContent='Aufteilung bereit. Modell bei Bedarf neu berechnen.';if(report||editStarted)schedulePreview();
  }catch(e){if(run===generation)problem(e.message)}
 }
 async function loadIncoming(incoming,message){
@@ -726,11 +729,19 @@ function split(axis){
 }
 $('splitX').onclick=()=>split('x');$('splitY').onclick=()=>split('y');
 $('clear').onclick=()=>editTree('',null,'');
+// Numeric inputs also emit change on blur after the live preview has finished.
+let lastNumeric;
 form.addEventListener('change',event=>{
+ if(lastNumeric===event.target){lastNumeric=null;return}
  if(event.target.name==='partition_mode'){selected='';wall=null;page('plan')}
  update();
 });
-let editTimer;form.addEventListener('input',()=>{++generation;invalidate();buttons();clearTimeout(editTimer);editTimer=setTimeout(()=>update(false),180)});
+let editTimer;
+form.addEventListener('input',event=>{
+ lastNumeric=event.target.type==='number'?event.target:null;
+ ++generation;invalidate();buttons();clearTimeout(editTimer);
+ editTimer=setTimeout(()=>update(false,true,true),180);
+});
 $('sample').onclick=()=>{
  if(!valid||busy)return;
  const probe={...layout.design,latch_amount:1,measure_from:'inside',width:Math.min(70,layout.size.width),
@@ -738,30 +749,81 @@ $('sample').onclick=()=>{
   handle:false,partition_mode:'off',tree:null};
  calculate(['body','lid',...(probe.closure==='latch'?['latch']:[])],probe);
 };
-async function calculate(wanted,probe=null){
- if(busy||!check())return;clearTimeout(editTimer);read();++generation;invalidate();
- const snapshot=structuredClone(probe??design);setBusy(true);
- let phase='',timer; $('cancel').hidden=false;
+let previewTimer,previewJob;
+function stopPreview(){
+ clearTimeout(previewTimer);
+ previewJob?.abort();
+ previewJob=null;
+}
+function schedulePreview(template=false){
+ const mode=$('autoPreview').value;
+ if(!valid||mode==='manual'||(!template&&mode!=='live'))return;
+ stopPreview();
+ const job=previewJob=new AbortController();
+ const result=layout;
+ status.textContent=template?'Vorlage geladen. 3D-Modell wird vorbereitet …':'Entwurf geändert. 3D-Vorschau folgt …';
+ previewTimer=setTimeout(()=>{
+  if(job.signal.aborted||layout!==result||!valid)return;
+  if(busy){previewJob=null;status.textContent='Modell bei Bedarf neu berechnen.';return}
+  calculate(modelParts(result.design),null,job.signal);
+ },template?50:1100);
+}
+$('autoPreview').onchange=()=>{
+ if(previewJob){stopPreview();status.textContent='Automatische Berechnung gestoppt.'}
+ if(!busy&&valid&&!Object.keys(files).length)schedulePreview();
+};
+$('exportSTL').onclick=()=>{
+ const links=Array.from($('downloads').children);
+ if(!links.length||$('zip').disabled)return;
+ if(links.length===1){links[0].click();return}
+ $('exportParts').replaceChildren(...links.map(a=>a.cloneNode(true)));
+ $('exportTitle').textContent=savedPrint?'STL exportieren':'Probe exportieren';
+ $('exportDialog').showModal();
+};
+$('exportZip').onclick=()=>$('zip').click();
+function modelParts(design){
+ const grid=design.base_style==='gridfinity',openGrid=grid&&design.height_mode!=='total';
+ const high=!openGrid&&['hinged','loose'].includes(design.lid_style);
+ const wanted=['body'];
+ if(!openGrid&&design.lid_style!=='open')wanted.push('lid');
+ if(high&&design.closure==='latch')wanted.push('latch');
+ if(!grid&&design.handle)wanted.push('handle');
+ return wanted;
+}
+form.onsubmit=e=>{e.preventDefault();read();calculate(modelParts(design))};
+async function calculate(wanted,probe=null,signal=null){
+ const automatic=!!signal;
+ if(busy||(!automatic&&!check()))return;
+ if(!automatic){clearTimeout(editTimer);read();++generation;invalidate();setBusy(true)}
+ const snapshot=structuredClone(probe??(automatic?layout.design:design));
+ let phase='',timer;
+ if(!automatic)$('cancel').hidden=false;
  try{
-  const result=await local('layout',snapshot);
-  draw(probe?layout:result);
+  const result=automatic?layout:await local('layout',snapshot);
+  if(!automatic)draw(probe?layout:result);
   const started=Date.now();
-  timer=setInterval(()=>{status.textContent=phase+' · '+Math.floor((Date.now()-started)/1000)+' s'},1000);
+  timer=setInterval(()=>{if(!signal?.aborted)status.textContent=phase+' · '+Math.floor((Date.now()-started)/1000)+' s'},1000);
+  signal?.addEventListener('abort',()=>clearInterval(timer),{once:true});
   const pair=result.pip&&wanted.includes('body');
   if(result.seal&&wanted.includes('body'))wanted=[...wanted,'seal'];
   if(pair)wanted=['pip',...wanted];
-  const printable={};
+  const printable={},rendered={};
   for(const part of wanted){
    const name=parts[part].name;phase=status.textContent=`${name} wird berechnet …`;
-   const bytes=await local(part,snapshot);files[part]=bytes;
-   if(pair&&['body','lid'].includes(part))continue;
-   printable[part]=bytes;
+   const bytes=await local(part,snapshot,signal);
+   if(signal?.aborted)return;
+   rendered[part]=bytes;
+   if(!pair||!['body','lid'].includes(part))printable[part]=bytes;
+  }
+  files=rendered;
+  for(const [part,bytes] of Object.entries(printable)){
+   const name=parts[part].name;
    const url=URL.createObjectURL(new Blob([bytes],{type:'model/stl'}));urls.push(url);
    const a=document.createElement('a');a.href=url;a.download=`Boxwerk-Free-${part}.stl`;a.className='download';a.textContent=`${name} STL herunterladen`;$('downloads').append(a);
   }
   show.load?.(files,result);hasPreview=true;
   $('viewAll').disabled=!files.body;
-  selectPart(files.body?'all':wanted[0]);page('model');
+  selectPart(files.body?'all':wanted[0]);if(!automatic)page('model');
   $('viewPip').hidden=!pair;
   $('explode').closest('label').hidden=!!pair;
   preparePrint(printable,result,!!probe);
@@ -770,17 +832,23 @@ async function calculate(wanted,probe=null){
   if($('previewInfo'))$('previewInfo').textContent='Vorschau und STL-Dateien gehören zum aktuellen Entwurf.';for(const [part,p] of Object.entries(parts))$(p.button).disabled=!files[part];
   if(probe){
    $('previewInfo').textContent='Passungsprobe '+probe.width+' × '+probe.depth+' mm · Entwurf unverändert.';
-  }else saveLocal(snapshot);
-  status.textContent='Fertig. Unter „Druck vorbereiten“ kannst du alle Teile herunterladen.';
+  }else if(!automatic)saveLocal(snapshot);
+  $('exportSTL').disabled=false;
+  $('exportSTL').title='Aktuelle Druckteile herunterladen';
+  status.textContent='Fertig. Die STL-Dateien sind bereit.';
  }catch(e){
+  if(signal?.aborted)return;
   invalidate();
-  if(e.message==='Berechnung abgebrochen.'){draw(layout);status.textContent=e.message;return}
-  if(probe){draw(layout);status.textContent='Kleine Probe ungeeignet. '+e.message}
-  else problem(e.message);
+  if((automatic||probe||e.message==='Berechnung abgebrochen.')&&layout){
+   draw(layout);
+   status.textContent=(automatic?'Vorschau konnte nicht berechnet werden. ':probe?'Kleine Probe ungeeignet. ':'')+e.message;
+  }else problem(e.message);
+ }finally{
+  clearInterval(timer);
+  if(automatic){if(previewJob?.signal===signal)previewJob=null}
+  else{$('cancel').hidden=true;setBusy(false)}
  }
- finally{$('cancel').hidden=true;clearInterval(timer);setBusy(false)}
 }
-form.onsubmit=e=>{e.preventDefault();read();const grid=design.base_style==='gridfinity',openGrid=grid&&design.height_mode!=='total',high=!openGrid&&['hinged','loose'].includes(design.lid_style);calculate(['body',...(openGrid||design.lid_style==='open'?[]:['lid']),...(high&&design.closure==='latch'?['latch']:[]),...(!grid&&design.handle?['handle']:[])])};
 $('testHandle').onclick=()=>calculate(['handle_mounts','handle']);
 for(const [part,p] of Object.entries(parts))$(p.button).onclick=()=>selectPart(part);
 $('viewAll').onclick=()=>selectPart('all');
@@ -835,7 +903,7 @@ async function editTree(path,replacement,focus,changes=[[path,replacement]]){
  try{
   const result=await local('layout',candidate);
   invalidate();selected=focus;wall=null;design=result.design;draw(result);saveLocal(design);
-  status.textContent='Aufteilung übernommen.';
+  status.textContent='Aufteilung übernommen.';schedulePreview();
  }catch(e){status.textContent=e.message;liveSketch(layout)}
  finally{setBusy(false)}
 }
@@ -929,7 +997,7 @@ async function openProject(name,d,date=null){
  try{
   await loadIncoming(designFile(d),'Entwurf geöffnet.');
   revision=date?{date,name,snapshot:textureSnapshot(layout)}:null;
-  $('project').value=name;$('library').close();page('model');
+  $('project').value=name;$('library').close();page('model');schedulePreview(date===null);
   if(layout.size.grip){
    $('search').value='';filter();
    const group=$('gripInfo').closest('details');
