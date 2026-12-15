@@ -3,9 +3,12 @@
 <link rel="icon" href="data:,"><title>Boxwerk Free V31.34 · Alpha</title><link rel="stylesheet" href="./static/style.css"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; form-action 'none'; base-uri 'none'"></head>
 <body><header><strong>Boxwerk <span>Free</span> <small>V31.34</small> <button id="alphaBadge" title="Hinweise zur Testversion">Alpha</button></strong>
+<div class="designBar" role="group" aria-label="Entwurf und Vorlagen">
+<button disabled id="browseTemplates" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect width="8" height="8" rx="2"/><rect x="10" width="8" height="8" rx="2"/><rect y="10" width="8" height="8" rx="2"/><rect x="10" y="10" width="8" height="8" rx="2"/></svg>Vorlagen</button>
+<button disabled id="projects">Lokale Projekte</button>
 <button disabled id="new">Neu</button><button id="undo" disabled>↶ Rückgängig</button><button id="redo" disabled>↷ Wiederholen</button>
 <button id="saveDesign" type="button" disabled>Entwurf speichern</button><button id="loadDesign" type="button" disabled>Entwurf laden</button><input id="designFile" type="file" accept=".json,application/json" hidden>
-<button disabled id="browseTemplates">Vorlagen</button><button disabled id="projects">Lokale Projekte</button><button id="localChoice">Lokale Ablage einschalten</button>
+</div><button id="localChoice">Lokale Ablage einschalten</button>
 <button id="feedback">Feedback</button><button id="imprintInfo">Impressum</button>
 <button id="privacyInfo">Datenschutz</button></header>
 <dialog id="alphaInfo" class="infoBox" aria-labelledby="alphaHeading">
@@ -310,6 +313,7 @@
 </details>
 
 <details class="group"><summary>Oberflächen und Texturen</summary>
+<button type="button" id="patternGallery" aria-haspopup="dialog" disabled>Mustervorschau in den Vorlagen öffnen →</button>
 <label>Wandoberfläche<select name="finish"><option value="smooth">Glatt</option><option value="emboss">Relief</option><option value="lattice">Gitter / Gerüst</option></select></label>
 <label class="check"><input name="match_lid" type="checkbox">Muster auf dem Deckel fortsetzen</label>
 <label class="check"><input name="wrap_corners" type="checkbox">Muster über abgerundete Ecken führen</label>

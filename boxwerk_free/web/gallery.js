@@ -98,6 +98,18 @@ export function setupGallery(){
   $('clearTemplates').hidden=!search.value&&!category.value;
   $('library').scrollTop=0;
  }
+ const shortcut=$('patternGallery'),browse=$('browseTemplates');
+ const syncAvailability=()=>{shortcut.disabled=browse.disabled};
+ new MutationObserver(syncAvailability).observe(browse,{attributes:true,attributeFilter:['disabled']});
+ syncAvailability();
+ shortcut.onclick=()=>{
+  browse.click();
+  if(!$('library').open)return;
+  search.value='';
+  category.value=document.querySelector('[name="finish"]').value==='lattice'?'Gitter':'Oberflächen';
+  filter();
+  category.focus();
+ };
  search.oninput=category.onchange=filter;
  $('clearTemplates').onclick=()=>{search.value=category.value='';filter();search.focus()};
  filter();
