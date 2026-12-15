@@ -158,7 +158,7 @@ function invalidate(){
  valid=false; $('viewAll').disabled=true;$('zip').disabled=true;$('report').textContent='Bitte neu berechnen.';
  $('badge').textContent='Entwurf wird geprüft';$('motion').hidden=true;
  $('dimensions').textContent='';$('layout').replaceChildren();$('wallTools').hidden=true;$('compartment').textContent='';
- $('closedHingeInfo').textContent='';$('shellSize').textContent='';
+ $('metalInfo').textContent='';$('closedHingeInfo').textContent='';$('shellSize').textContent='';
  clearProblem();
  $('sealInfo').textContent='';$('pipInfo').textContent='';$('viewPip').hidden=true;
  $('gridInfo').textContent='Neue Rastermaße noch nicht gültig geprüft.';$('rimInfo').textContent='Neue Randmaße noch nicht gültig geprüft.';$('hingeLayoutInfo').textContent='Neue Rollenmaße noch nicht gültig geprüft.';if($('previewInfo'))$('previewInfo').textContent=hasPreview?'Vorschau gehört zu einem früheren Entwurf. Bitte neu berechnen.':'Noch kein Modell berechnet.';for(const url of urls)URL.revokeObjectURL(url);urls=[];files={};$('downloads').replaceChildren();for(const p of Object.values(parts))$(p.button).disabled=true}
@@ -419,7 +419,7 @@ const related={
 // View preference only. The entire design remains active in either mode.
 const essentials=new Set(`base_style measure_from width depth height total_height wall grid_x grid_y grid_z grid_stack grid_magnets
  partition_mode partition_columns partition_rows lid_style lid_height split_mode split_angle front_drop finger tab_mode
- closure magnet_type latch_amount hinge_style hinge_pin ribs lid_ribs handle finish match_lid wrap_corners lattice cell_pitch
+ closure magnet_type latch_amount hinge_style hinge_pin metal_count metal_length metal_diameter metal_clearance ribs lid_ribs handle finish match_lid wrap_corners lattice cell_pitch
  strut lining motif period relief grain_pitch`.split(/\s+/));
 let expert=false;
 
@@ -622,6 +622,13 @@ function drawPlan(data){
   ? `Automatische Ausladung bis zur äußeren Rollenkante ${fmt(data.closed_hinge.outset)} mm. Der Rand läuft auch hinter dem Scharnier durch. Die Druckpassung ist noch zu prüfen.`
   : 'Für den durchgehenden Rand Stift oder Print-in-Place mit Deckelzunge wählen.';
  $('hingeLayoutInfo').textContent=h?`${h.count} Rollen insgesamt · normale Rollen ${fmt(h.regular_length)} mm · tatsächliche Lücke ${fmt(h.axial_gap)} mm · Drehzugabe ${fmt(h.relief_gap)} mm. Deckel-Endrollen sind länger.`:'Die neue Rollenaufteilung und Spielzugabe gehören zum aktuellen Stiftscharnier.';
+ if(h?.metal_count){
+  const n=h.metal_count;
+  $('metalInfo').textContent=n+' × '+fmt(data.pin_length)+' mm · Bohrung Ø '+fmt(data.pin_bore)+' mm · Rollen Ø '+fmt(h.roller_diameter)+' mm. '+
+   (n===3?'Zuerst den mittleren Stift durch ein äußeres Scharnier bis zur Mitte durchschieben. ':'')+
+   'Stifte gerade einschieben und gegen seitliches Wandern sichern.';
+  $('hingeLayoutInfo').textContent=(h.count/n)+' Rollen je Scharnier · '+fmt(h.regular_length)+' mm je Rolle · '+fmt(h.axial_gap)+' mm Lücke.';
+ }
  const seal=data.seal;
  if(seal)$('sealInfo').textContent=`Nuttiefe ${fmt(seal.seal_depth)} mm · Restwand je ${fmt(seal.seal_web)} mm · Ringbreite ${fmt(seal.seal_width)} mm · Höhe geschlossen ${fmt(seal.seal_pressed)} mm. Den Ring separat aus TPU drucken und ohne Dehnen einlegen. Die Kompression ist ein Sollwert. Dichtwirkung am Druck prüfen.`;
  const p=data.pip, joint=p?.pip_joint??design.rim_joint_gap;

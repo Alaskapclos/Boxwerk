@@ -111,8 +111,14 @@ export function preparePrint(files,data,probe=false){
    lines.push(...magnetNotes(d,data.size.magnets));
    if(d.layers_over_magnet&&Number($('layer').value)!==(d.height_mode==='total'?d.build_layer:d.magnet_layer_height))lines.push('Die Schichthöhe der Drucknotiz weicht von der Magnetabdeckung ab.');
   }
-  if(data.pin_bore)lines.push('Stiftkanal Ø '+data.pin_bore.toLocaleString('de-DE')+' mm inkl. '+d.pin_extra_diameter.toLocaleString('de-DE')+' mm Zuschlag.');
-  if(files.body&&data.pin_length)lines.push((d.hinge_pin==='filament'?'Filament Ø 1,75 mm':'Metallstab Ø 3 mm')+' · Richtwert '+data.pin_length+' mm. Vor dem Kürzen am Druck prüfen.');
+  if(data.pin_bore&&!data.hinge?.metal_count)lines.push('Stiftkanal Ø '+data.pin_bore.toLocaleString('de-DE')+' mm inkl. '+d.pin_extra_diameter.toLocaleString('de-DE')+' mm Zuschlag.');
+  if(files.body&&data.hinge?.metal_count){
+   const n=data.hinge.metal_count;
+   const mm=value=>value.toLocaleString("de-DE",{maximumFractionDigits:2})+" mm";
+   lines.push(n+' Metallstift'+(n>1?'e':'')+' · Ø '+mm(d.metal_diameter)+' · Länge je '+mm(data.pin_length)+' · Bohrung Ø '+mm(data.pin_bore)+'.');
+   if(n===3)lines.push('Mittleren Stift zuerst mit einem zweiten Stab durch ein äußeres Scharnier bis zur Mitte schieben.');
+   lines.push('Stifte von außen gerade einschieben. Beidseitig offen, Stifte gegen seitliches Wandern sichern.');
+  }else if(files.body&&data.pin_length)lines.push((d.hinge_pin==='filament'?'Filament Ø 1,75 mm':'Metallstab Ø 3 mm')+' · Richtwert '+data.pin_length+' mm. Vor dem Kürzen am Druck prüfen.');
   if(data.grid?.lid_stack&&(files.lid||files.pip))lines.push('Der Deckel liegt auf dem Stapelrand. Die Dachfläche beginnt bei Z '+data.grid.seat_depth.toLocaleString('de-DE')+' mm'+'. Große Brücke im Slicer prüfen und bei Bedarf nur unter dem Dach stützen. Scharnier freihalten.');
   if(data.grid?.magnet_count)lines.push(data.grid.magnet_count+' Magnete Ø '+d.grid_magnet_diameter+' × '+d.grid_magnet_height+' mm. '+$('gridInfo').textContent);
   if(files.latch&&data.size?.latch_web){

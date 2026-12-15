@@ -62,7 +62,10 @@ export function syncControls(design,form,$,busy,valid){
  form.elements.namedItem('lid_thickness').disabled=total||style==='open';
  form.elements.namedItem('lid_ribs').disabled=!high||!design.ribs;
  form.elements.namedItem('hinge_style').disabled=!hinged;
- const adjustable=hinged&&design.hinge_style==='pin'&&design.hinge_mount!=='legacy';
+ const metal=hinged&&design.hinge_style==='pin'&&design.hinge_pin==='metal';
+ enable('metal_count metal_length metal_diameter metal_clearance',metal);
+ $('metalInfo').hidden=!metal;
+ const adjustable=metal||hinged&&design.hinge_style==='pin'&&design.hinge_mount!=='legacy';
  const closedAvailable=!grid&&(adjustable||pip)&&design.closure==='rim'&&design.rim_construction==='recessed';
  form.elements.namedItem('hinge_closed_rim').disabled=!closedAvailable;
  const closed=closedAvailable&&design.hinge_closed_rim;
@@ -70,17 +73,17 @@ export function syncControls(design,form,$,busy,valid){
  if(pip&&closed&&design.hinge_closed_position==='joined')
   form.elements.namedItem('pip_outset').disabled=true;
  const cone=hinged&&design.hinge_style==='cone', tune=adjustable||pip||cone;
- form.elements.namedItem('hinge_spacing_mode').disabled=!tune;
- form.elements.namedItem('hinge_length_target').disabled=!tune||design.hinge_spacing_mode==='pitch';
+ form.elements.namedItem('hinge_spacing_mode').disabled=metal||!tune;
+ form.elements.namedItem('hinge_length_target').disabled=metal||!tune||design.hinge_spacing_mode==='pitch';
  form.elements.namedItem('hinge_fit_extra').disabled=!tune;
- form.elements.namedItem('hinge_mount').disabled=!hinged||design.hinge_style!=='pin';
+ form.elements.namedItem('hinge_mount').disabled=metal||!hinged||design.hinge_style!=='pin';
  form.elements.namedItem('hinge_diameter').disabled=!tune;
  form.elements.namedItem('hinge_end_bevel').disabled=!tune;
- const compactAvailable=adjustable&&!closed&&!design.seal&&design.hinge_mount==='integrated';
+ const compactAvailable=!metal&&adjustable&&!closed&&!design.seal&&design.hinge_mount==='integrated';
  enable('hinge_compact_clearance',compactAvailable);
  form.elements.namedItem('hinge_relief_gap').disabled=!tune;
  form.elements.namedItem('hinge_relief_angle').disabled=!adjustable&&!cone;
- form.elements.namedItem('hinge_outset').disabled=closed||!adjustable||design.hinge_mount!=='offset';
+ form.elements.namedItem('hinge_outset').disabled=metal||closed||!adjustable||design.hinge_mount!=='offset';
  $('hingeInfo').textContent=!hinged||design.hinge_style!=='pin'?'Die Anbindung und der Rollendurchmesser gehören zum Stiftscharnier.':design.hinge_mount==='legacy'?'Die Rollen haben bei Filament 6,4 mm Durchmesser, bei Metall 8 mm. Der Abstand zur Wand ist fest vorgegeben.':design.hinge_mount==='integrated'?'Die Rollen schließen mit der Rückwand ab. Mit der Standardfreistellung ist etwa 100° Öffnung geprüft. Zusätzlicher Freiraum kann mehr Bewegung ermöglichen; der Freistellwinkel ist keine Öffnungszusage. Beide Hälften neu berechnen und zusammen verwenden.':'Ausladung ist die hinterste Rollenkante ab Wandaußenfläche. 0 mm entspricht der integrierten Achslage. Mehr Ausladung schafft Platz zum Öffnen. Mit 4,6-mm-Rollen und 2-mm-Rippen sind 5,55 mm bis 180° geprüft. Größere Rollen oder Rippen brauchen mehr Ausladung. Größere Rollen allein garantieren keine höhere Traglast.';
  if(compactAvailable&&design.hinge_compact_clearance)$('hingeInfo').textContent='Die Wand folgt den Rollen enger. Die Standardmaße sind bis 100° Öffnung geprüft. Das Drehspiel und der Abstand zwischen den Rollen bleiben einstellbar. Für größere Aussparungen „Schmale Spalte“ ausschalten. Beide Teile neu berechnen.';
  if(closed)$('hingeInfo').textContent=design.hinge_closed_position==='joined'
@@ -89,11 +92,12 @@ export function syncControls(design,form,$,busy,valid){
  if(closed&&design.hinge_pin==='m3')$('hingeInfo').textContent='Durchgehender Rand mit Metallstab. Beide Hälften gemeinsam neu berechnen.';
  form.elements.namedItem('hinge_pin').disabled=!hinged||design.hinge_style!=='pin';
  for(const n of ['hinge_segment_size','hinge_axial_gap'])form.elements.namedItem(n).disabled=!hinged;
- form.elements.namedItem('hinge_segment_size').disabled=!hinged||(tune&&design.hinge_spacing_mode!=='pitch');
+ form.elements.namedItem('hinge_segment_size').disabled=metal||!hinged||(tune&&design.hinge_spacing_mode!=='pitch');
+ if(metal)$('hingeInfo').textContent='Gerade, beidseitig offene Bohrungen. Die Rollen werden bei Bedarf für die Bohrung vergrößert. Die Automatik verteilt bis zu drei Scharniere auf der geraden Rückwand.';
  const pinActive=hinged&&design.hinge_style==='pin';
- form.elements.namedItem('pin_extra_diameter').disabled=!pinActive;
- const pinBase=design.hinge_pin==='m3'?3.5:design.filament_bore_diameter;
- const pinExtra=design.pin_extra_diameter??0;
+ form.elements.namedItem('pin_extra_diameter').disabled=metal||!pinActive;
+ const pinBase=metal?design.metal_diameter:design.hinge_pin==='m3'?3.5:design.filament_bore_diameter;
+ const pinExtra=metal?design.metal_clearance:(design.pin_extra_diameter??0);
  const mm=value=>Number(value).toLocaleString('de-DE',{minimumFractionDigits:2});
  $('pinBoreInfo').hidden=!pinActive;
  $('pinBoreInfo').textContent=pinActive?'Stiftkanal Ø '+mm(pinBase+pinExtra)+' mm · Grundmaß '+mm(pinBase)+' mm + '+mm(pinExtra)+' mm für Deckel und Unterteil.':'';

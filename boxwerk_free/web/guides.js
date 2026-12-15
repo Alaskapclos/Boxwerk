@@ -57,7 +57,19 @@ export function drawGuides(data,form){
    path(`M${l-v} 72l${v} ${-v}V${y}h${w}V${72-v}l${v} ${v}Z`,accent)+rise(100,y,height)+span(l,y-6,w),
    [`${fmt(s.divider_height)} mm hoch`,`${fmt(d.divider)} mm stark`,`${fmt(s.height-s.divider_height)} mm bis zum Rand`]);
  }
- if(h||pip){
+ if(h?.metal_count){
+  const n=h.metal_count,each=h.count/n;
+  const length=118*data.pin_length/s.shell_width;
+  const step=n>1?(118-length)/(n-1):0;
+  let sketch=box(5,14,126,60,pale,6)+line('M5 44H131',white);
+  for(let i=0;i<n;i++){
+   const x=n===1?68-length/2:9+step*i;
+   for(let j=0;j<each;j++)sketch+=box(x+j*length/each,29,length/each*.91,30,j%2?green:'#77ae9c',1);
+   sketch+=line('M'+x+' 44h'+length,accent,2);
+  }
+  show('hinge_style','Metall · gerade Achse',sketch,[
+   n+' × '+fmt(data.pin_length)+' mm', 'Bohrung Ø '+fmt(data.pin_bore)+' mm',each+' Rollen je Scharnier']);
+ }else if(h||pip){
   const count=h?.count??pip.pip_count,gap=h?.axial_gap??pip.pip_gap;
   const n=Math.min(count,9),pitch=118/n,space=limit(gap*7,.8,pitch*.45),height=limit(d.hinge_diameter*5,12,40);
   let rolls='';

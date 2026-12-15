@@ -246,7 +246,15 @@
 <p id="rimInfo" class="note" role="status"></p><p class="note">Mehr Spiel erleichtert das Öffnen. Startwerte für die Deckelzunge sind 0,2 mm Rastüberstand, Faktor 6 für 1,2 mm Profilhöhe, 0,03 mm Spiel und 0,1 mm Fuge. Bei gerader Teilung ist außen ungefähr die halbe Fuge sichtbar, bei abgesenkter die ganze. Änderungen zuerst mit einer kleinen Passungsprobe testen.</p></details>
 </details>
 <details class="group" ><summary>Scharnier</summary>
-<label>Scharnierart<select name="hinge_style"><option value="pin">Stiftscharnier · Filament oder Metall</option><option value="snap">Schnappscharnier · randnah einklipsen</option><option value="pip">Print-in-Place · gemeinsam drucken</option><option value="cone">Schnappscharnier · bündig mit Konuszapfen</option></select></label><label>Scharnierstift<select name="hinge_pin"><option value="filament">Filamentstück · Ø 1,75 mm</option><option value="m3">Metallstab · Ø 3 mm (M3)</option></select></label><label>Stiftscharnier · Anbindung<select name="hinge_mount"><option value="integrated">Bündig in der Rückwand</option><option value="offset">Mit einstellbarer Ausladung</option><option value="legacy">Feste Rollengröße je Stiftart</option></select></label>
+<label>Scharnierart<select name="hinge_style"><option value="pin">Stiftscharnier · Filament oder Metall</option><option value="snap">Schnappscharnier · randnah einklipsen</option><option value="pip">Print-in-Place · gemeinsam drucken</option><option value="cone">Schnappscharnier · bündig mit Konuszapfen</option></select></label><label>Scharnierstift<select name="hinge_pin"><option value="filament">Filamentstück · Ø 1,75 mm</option><option value="metal">Metall · einzelne Scharniere</option><option value="m3">Metallstab · durchgehend (M3)</option></select></label>
+<div class="fields">
+<label>Anzahl der Metallscharniere<select name="metal_count"><option value="auto">Automatisch · 1 bis 3</option><option value="1">1 · mittig</option><option value="2">2 · außen</option><option value="3">3 · außen und mittig</option></select></label>
+<label>Scharnierbreite / Stiftlänge (mm)<input type="number" name="metal_length" min="12" max="300" step=".1" required></label>
+<label>Metallstift Ø (mm)<input type="number" name="metal_diameter" min="1" max="10" step=".01" required></label>
+<label>Spiel im Durchmesser (mm)<input type="number" name="metal_clearance" min="0" max="1.5" step=".01" required></label>
+</div>
+<p class="note" role="status" id="metalInfo" hidden></p>
+<label>Stiftscharnier · Anbindung<select name="hinge_mount"><option value="integrated">Bündig in der Rückwand</option><option value="offset">Mit einstellbarer Ausladung</option><option value="legacy">Feste Rollengröße je Stiftart</option></select></label>
 <label class="check"><input name="hinge_closed_rim" type="checkbox"> Durchgehender Rand · Lücken neben dem Scharnier schließen</label>
 <label>Rollenanschluss<select name="hinge_closed_position"><option value="joined">Direkt am Rand</option><option value="outside">Mit Abstand</option></select></label>
 <p id="closedHingeInfo" class="note" role="status"></p>

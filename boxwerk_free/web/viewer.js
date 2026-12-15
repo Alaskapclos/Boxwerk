@@ -124,9 +124,9 @@ export function viewer(element,live=false){
   const {design:d,size:s,closed_hinge}=data;
   const back=s.depth/2+(s.wall??d.wall),top=s.floor+s.height,rib=d.ribs&&!data.grid?d.rib_depth:0;
   const gap=s.joint??s.slope?.gap??data.pip?.pip_joint??(d.lid_style==='hinged'?(d.closure==='rim'?d.rim_joint_gap:.6):0);
-  const cone=d.hinge_style==='cone',pin=d.hinge_style==='pin',adjust=cone||pin&&d.hinge_mount!=='legacy';
-  const r=adjust?d.hinge_diameter/2:0;
-  const offset=cone?-r:adjust?(closed_hinge?.outset??(d.hinge_mount==='offset'?d.hinge_outset:0))-r:
+  const cone=d.hinge_style==='cone',pin=d.hinge_style==='pin',adjust=cone||pin&&(d.hinge_pin==='metal'||d.hinge_mount!=='legacy');
+  const r=adjust?(data.hinge?.roller_diameter??d.hinge_diameter)/2:0;
+  const offset=cone?-r:adjust?(data.hinge?.outset??closed_hinge?.outset??(d.hinge_mount==='offset'?d.hinge_outset:0))-r:
    (!pin||d.hinge_pin==='filament'?Math.max(.6,rib/(d.lid_ribs?1:2)+.35):rib+6);
   const axis=new THREE.Vector3(0,back+(data.seal&&d.hinge_style==='snap'?data.seal.seal_snap_axis:data.pip?.pip_axis??offset),top+gap/2+r);
   const theta=d.lid_style==='hinged'?Number($('angle').value):0;
