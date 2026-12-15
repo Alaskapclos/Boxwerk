@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="de" data-public><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Boxwerk Free V31.34 · Alpha</title><link rel="stylesheet" href="./static/style.css"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; object-src 'none'; form-action 'none'; base-uri 'none'"></head>
+<body><header><strong>Boxwerk <span>Free</span> <small>V31.34</small> <button id="alphaBadge" title="Hinweise zur Testversion">Alpha</button></strong>
+<button disabled id="new">Neu</button><button id="undo" disabled>↶ Rückgängig</button><button id="redo" disabled>↷ Wiederholen</button>
+<button id="saveDesign" type="button" disabled>Entwurf speichern</button><button id="loadDesign" type="button" disabled>Entwurf laden</button><input id="designFile" type="file" accept=".json,application/json" hidden>
+<button disabled id="browseTemplates">Vorlagen</button><button disabled id="projects">Lokale Projekte</button><button id="localChoice">Lokale Ablage einschalten</button>
+<button id="feedback">Feedback</button><button id="imprintInfo">Impressum</button>
+<button id="privacyInfo">Datenschutz</button></header>
+<dialog id="alphaInfo" class="infoBox" aria-labelledby="alphaHeading">
+<form method="dialog"><button aria-label="Schließen">Schließen</button></form>
+<h2 id="alphaHeading">Boxwerk Free · Öffentliche Alpha</h2>
+<p>Du testest eine frühe Version. Prüfe Wandstärken und Passungen im Slicer und drucke bei Bedarf zuerst eine kleine Probe.</p>
+<p>Für eine Fehlermeldung helfen mir die gewählte Vorlage, deine letzten Schritte und das erwartete Ergebnis. Bitte sende keine vertraulichen Dateien oder Zugangsdaten.</p>
+<a class="feedbackLink" href="mailto:{{email}}?subject=Boxwerk%20Free%20Alpha%20V31.34%20%E2%80%93%20Feedback">Feedback per E-Mail</a>
+<p>{{email}}</p><p class="note">Der Link öffnet dein E-Mail-Programm. Erst wenn du dort sendest, erhalte ich eine Nachricht. Boxwerk fügt keine Projektdaten oder Anhänge hinzu.</p>
+</dialog>
+<dialog id="imprint" class="infoBox" aria-labelledby="imprintHeading">
+<form method="dialog"><button>Schließen</button></form>
+<h2 id="imprintHeading">Impressum</h2>
+<p>Boxwerk Free ist ein kostenloses, privat betriebenes Hobbyprojekt.</p>
+<h3>Anbieter und inhaltlich verantwortlich</h3>
+<address>{{name}}<br>{{street}}<br>{{town}}<br><a href="mailto:{{email}}">{{email}}</a></address>
+<p><a href="./source.zip">Quellcode und Lizenzhinweise</a> · AGPL-3.0-only</p>
+</dialog>
+<dialog id="privacyDialog" class="infoBox" aria-labelledby="privacyTitle">
+<form method="dialog"><button id="privacyClose">Schließen</button></form>
+<h2 id="privacyTitle">Datenschutz</h2>
+<p>Stand 15. Dezember 2026</p>
+<p>Boxwerk berechnet deine Modelle im Browser. Entwürfe, Maße, hochgeladene lokale Dateien und Druckmodelle werden dabei nicht an den Boxwerk-Server übertragen. Du brauchst kein Konto.</p>
+<h3>Verantwortlicher</h3>
+<address>{{name}}<br>{{street}}<br>{{town}}<br><a href="mailto:{{email}}">{{email}}</a></address>
+<h3>Verbindung und Hosting</h3>
+<p>Zum Ausliefern der Website verarbeitet der Server für die Dauer der Verbindung deine IP-Adresse, den Zeitpunkt, die angeforderten Pfade und technische Angaben deines Browsers. Ohne diese Verbindung kann die Website nicht geladen werden. Die Auswahl von Programmdateien kann Hinweise auf genutzte Funktionen geben.</p>
+<p>Der virtuelle Server läuft bei lima-city, TrafficPlex GmbH, Konsul-Smidt-Str. 90, 28217 Bremen, Deutschland. Für diese Website sind die Zugriffsprotokolle des Webservers ausgeschaltet. Auf Betriebssystem- und Netzebene können insbesondere bei Störungen oder blockierten Verbindungen IP-Adressen und Zeitstempel in Sicherheitsprotokollen anfallen. Die genauen Speicherfristen auf der Infrastruktur des Anbieters sind angefragt und noch offen.</p>
+<p>Die Verarbeitung dient der Bereitstellung des Dienstes, der Fehlerbehebung und der Abwehr von Missbrauch. Grundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Meine berechtigten Interessen sind der zuverlässige und sichere Betrieb des Angebots.</p>
+<h3>Speichern auf deinem Gerät</h3>
+<p>Boxwerk setzt keine eigenen Cookies und nutzt keine Reichweitenmessung oder Werbetracker. Die lokale Ablage ist anfangs ausgeschaltet. Der Browser kann selbst einen Verlauf und temporäre Daten führen. „Entwurf speichern“ legt eine Datei auf deinem Gerät ab. Du verwaltest und löschst solche Downloads selbst.</p>
+<p>Wenn du die lokale Ablage erlaubst, kann Boxwerk im Browserprofil Projekte, Druckdateien, Druckprofile und Texturergebnisse lesen und speichern. BumpMesh fragt beim Start gesondert nach und verwendet auch Sitzungsspeicher für Einstellungen und lokale Bearbeitungsstände. Andere Nutzer desselben Browserprofils können gespeicherte Inhalte sehen.</p>
+<p>Du kannst die freiwillige Einwilligung jederzeit für die Zukunft widerrufen. Schalte die lokale Ablage aus und schließe offene BumpMesh-Tabs. Beim Neuladen ist die Freigabe wieder aus. Sitzungsspeicher endet in der Regel mit dem Tab. Dauerhafte Einträge bleiben bis zur Löschung über die Website-Daten des Browsers oder die Projektverwaltung erhalten. Die Rechtmäßigkeit der bisherigen Verarbeitung bleibt unberührt. Grundlage sind § 25 Abs. 1 TDDDG und, soweit personenbezogene Daten betroffen sind, Art. 6 Abs. 1 Buchst. a DSGVO.</p>
+<h3>Kontakt und Feedback</h3>
+<p>Wenn du mir freiwillig schreibst, nutze ich deine Absenderadresse, den Inhalt und etwaige Anhänge zur Beantwortung und Fehleranalyse. Grundlage ist mein berechtigtes Interesse, Anfragen zu beantworten und Boxwerk zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lösche Nachrichten, wenn die Bearbeitung abgeschlossen ist und sie zur Klärung nicht mehr benötigt werden, soweit keine Aufbewahrungspflichten entgegenstehen.</p>
+<p>Ich nutze Gmail von Google Ireland Limited, Dublin, Irland. Bei der Übermittlung können auch Daten in den USA verarbeitet werden. Google erläutert die eingesetzten Garantien, insbesondere das EU-US Data Privacy Framework für zertifizierte Empfänger und gegebenenfalls Standardvertragsklauseln, in seinen <a href="https://policies.google.com/privacy/frameworks?hl=de" target="_blank" rel="noopener noreferrer">Hinweisen zur Datenübermittlung</a>. Externe Links öffnen Angebote anderer Betreiber.</p>
+<h3>Deine Rechte</h3>
+<p>Du kannst Auskunft, Berichtigung, Löschung und Einschränkung sowie unter den gesetzlichen Voraussetzungen Datenübertragbarkeit verlangen. Es findet keine automatisierte Entscheidung oder Profilbildung statt.</p>
+<p><b>Widerspruch</b> — Wenn die Verarbeitung auf berechtigten Interessen beruht, kannst du ihr aus Gründen deiner besonderen Situation jederzeit widersprechen. Schreibe dafür an <a href="mailto:{{email}}">{{email}}</a>.</p>
+<p>Du kannst dich bei einer Datenschutzaufsicht beschweren, zum Beispiel beim <a href="https://www.lda.bayern.de/de/beschwerde.html" target="_blank" rel="noopener noreferrer">Bayerischen Landesamt für Datenschutzaufsicht</a>.</p>
+</dialog>
+<main><aside><div class="settingHead">
+<div class="settingModes" role="group" aria-label="Umfang der Einstellungen">
+<button type="button" id="simpleMode" aria-pressed="true">Einfach</button>
+<button type="button" id="expertMode" aria-pressed="false">Experte</button>
+</div><input id="search" type="search" placeholder="Einstellung suchen, z. B. Wandstärke …" aria-label="Einstellung suchen">
+<small id="modeHint"></small>
+<button type="button" id="hintToggle" aria-expanded="false" aria-controls="fieldHint">Bedienhilfe</button>
+<div id="fieldHint" role="status" hidden>Wähle ein Einstellfeld für einen Hinweis zu seiner Wirkung.</div></div>
+<p id="empty" hidden>Kein aktiver Regler gefunden. Prüfe die Box- oder Deckelart.</p>
+<form id="design" novalidate><fieldset id="fields" disabled>
+<details class="group" open><summary>Box & Maße</summary>
+<label>Boxart<select name="base_style"><option value="plain">Boxwerk · normale Box</option><option value="gridfinity">Gridfinity · Rasterfuß</option></select></label><label>Maßbezug für Breite, Tiefe und Gesamthöhe<select name="measure_from"><option value="inside">Innenmaß</option><option value="outside">Außenmaß der Schale</option></select></label><div class="fields"><label><span id="widthLabel">Innenbreite (mm)</span><input name="width" type="number" min="20" max="520" step="any" required></label>
+<label><span id="depthLabel">Innentiefe (mm)</span><input name="depth" type="number" min="20" max="520" step="any" required></label>
+<label>Höhenbezug<select name="height_mode"><option value="parts">Einzelmaße · Unterteil und Deckel</option><option value="rugged">Einzelmaße · freie Fuge am Klappdeckel</option><option value="total">Gesamthöhe · nach Schichten</option></select></label>
+<label>Gesamthöhe gemäß Maßbezug (mm)<input name="total_height" type="number" min="5" max="400" step="any" required></label>
+<label>Gemeinsame Schichthöhe (mm)<input name="build_layer" type="number" min=".05" max="1" step=".01" required></label>
+<label>Gemeinsame Düsenbreite (mm)<input name="build_nozzle" type="number" min=".1" max="2" step=".01" required></label>
+<p id="totalInfo" class="note" role="status" hidden></p>
+<label>Unterteil-Innenhöhe (mm)<input name="height" type="number" min="5" max="300" step=".1" required></label>
+<label>Wandstärke (mm)<input name="wall" type="number" min=".8" max="10" step=".1" required></label>
+<label>Bodenstärke (mm)<input name="floor" type="number" min=".8" max="10" step=".1" required></label>
+<label>Außenfase an Boden und Deckeldach (mm)<input name="edge_bevel" type="number" min="0" max="10" step=".1" required></label>
+</div><label>Ecken und Radien<select name="radius_mode"><option value="inside">Innenradius vorgeben · außen automatisch</option><option value="outside">Außenradius vorgeben · innen automatisch</option><option value="manual">Beide Radien einzeln einstellen</option></select></label>
+<div class="fields">
+<label>Außenradius (mm)<input name="outer_corner" type="number" min="0" max="260" step=".1" required></label>
+<label>Innenradius (mm)<input name="corner" type="number" min="0" max="40" step=".1" required></label></div><p class="note" role="status" id="radiusInfo"></p>
+<p id="shellSize" class="note" aria-live="polite"></p>
+</details>
+<details class="group" open><summary>Gridfinity</summary>
+<div class="fields">
+<label>Raster in der Breite (42 mm)<input name="grid_x" type="number" min="1" max="11" step="1" required></label>
+<label>Raster in der Tiefe (42 mm)<input name="grid_y" type="number" min="1" max="11" step="1" required></label>
+<label>Höhenraster (7 mm)<input name="grid_z" type="number" min="1" max="42" step="1" required></label>
+<label>Brückendicke über den Füßen bei ebenem Boden (mm)<input name="grid_bridge" type="number" min=".4" max="20" step=".05" required></label>
+<label>Stapelrandhöhe zusätzlich (mm)<input name="grid_stack_height" type="number" min=".4" max="4.4" step=".05" required></label>
+<label>Linienbreite für Materialprüfung (mm)<input name="grid_line_width" type="number" min=".1" max="2" step=".01" required></label>
+<label>Schichthöhe (mm)<input name="grid_layer_height" type="number" min=".05" max="1" step=".01" required></label>
+</div><label class="check"><input name="grid_fill" type="checkbox"> Boden zu einer ebenen Innenfläche auffüllen</label>
+<label class="check"><input name="grid_stack" type="checkbox"> Umlaufenden Stapelrand ergänzen</label>
+<label class="check"><input name="grid_magnets" type="checkbox"> Vier Magnettaschen je Rasterzelle</label>
+<div class="fields">
+<label>Magnetdurchmesser (mm)<input name="grid_magnet_diameter" type="number" min="1" max="12" step=".1" required></label>
+<label>Magnethöhe (mm)<input name="grid_magnet_height" type="number" min=".4" max="20" step=".1" required></label>
+<label>Magnetspiel je Seite (mm)<input name="grid_magnet_clearance" type="number" min="0" max="1" step=".05" required></label>
+<label>Bodenschichten unter den Magneten<input name="grid_magnet_layers" type="number" min="0" max="100" step="1" required></label>
+<label>Abstand der Magnetmitten<select name="grid_magnet_layout"><option value="standard">26 mm Abstand</option><option value="reference">26,5 mm Abstand</option></select></label>
+</div><label class="check"><input name="grid_pry" type="checkbox"> Kerbe zum Herausnehmen der Magnete</label>
+<label>Kerbenform<select name="grid_pocket_profile"><option value="slim">Schmal · 2 mm</option><option value="round">Rund · bis 4 mm</option></select></label>
+<p id="gridInfo" class="note" role="status"></p><p class="note">Bei Einzelmaßen bleibt Gridfinity offen. Mit Gesamthöhe bestimmt das Höhenraster das Maß inklusive Deckel. Der Stapelrand sitzt bei offenen Boxen auf dem Unterteil, sonst auf dem Deckel. Die zusätzliche Höhe folgt der Düsenbreite. Die Aufnahme reicht 0,8 mm ins Dach. Für Print-in-Place das Raster hoch genug für zwei gleich hohe Hälften wählen. Griff und Rippen bleiben ausgeschaltet. Die normalen Boxmaße und Zubehörwerte bleiben für den Rückwechsel erhalten. Die Wandstärke und freie Fachaufteilung gelten weiter. Ohne Bodenfüllung folgen die inneren Mulden den einzelnen Füßen. 0 Bodenschichten macht die Magnettaschen von unten zugänglich. Mit Bodenschichten sind sie geschlossen: Magnete vor dem Überdrucken in einer passenden Druckpause einlegen. Es wird keine Druckpause automatisch in eine STL geschrieben. Neue Passungen zuerst klein drucken.</p>
+</details>
+<details class="group" ><summary>Fachaufteilung</summary>
+<label>Fachaufteilung<select name="partition_mode"><option value="free">Freie Aufteilung</option><option value="regular">Regelmäßiges Raster</option><option value="off">Ohne Trennwände</option></select></label><div class="fields"><label>Trennwandstärke (mm)<input name="divider" type="number" min=".8" max="10" step=".01" required></label>
+<label>Trennwandhöhe bestimmen<select name="divider_mode"><option value="full">Bündig mit dem Unterteil</option><option value="mm">Millimeter</option><option value="percent">Anteil der Innenhöhe im Unterteil</option><option value="reference">Anteil der gesamten Innenhöhe</option></select></label>
+<label>Trennwandhöhe (%)<input name="divider_percent" type="number" min="0" max="100" step="any" required></label>
+<label>Abschrägung am Wandfuß (mm)<input name="divider_bevel" type="number" min="0" max="10" step=".01" required title="45° am Wandfuß. Bei niedrigen Wänden erhält auch die Oberkante eine kleine Fase. Bei „Anteil der gesamten Innenhöhe“ erhalten niedrige Wände auch bei 0 mm Fußfase eine abgeschrägte Oberkante."></label>
+<label>Trennwandradius (mm)<input name="divider_radius" type="number" min="0" max="40" step=".01" required title="Rundet die Ecken zwischen Wänden im Fach. 0 lässt die Übergänge eckig."></label>
+<label>Trennwandhöhe (mm)<input name="divider_height" type="number" min="1" max="300" step=".1" required></label><label class="regular-partition" hidden>Trennwände über die Breite (Anzahl)<input name="partition_columns" type="number" min="0" max="16" step="1" required></label>
+<label class="regular-partition" hidden>Trennwände über die Tiefe (Anzahl)<input name="partition_rows" type="number" min="0" max="16" step="1" required></label></div>
+<p class="note" id="dividerReference" hidden>Bei Gesamthöhe zählt der Deckelraum mit. Die Trennwand endet spätestens am Rand des Unterteils. Ein erhöhter Rasterboden verkürzt die Wand. Bei Einzelmaßen ohne Raster und bei Rugged zählt die Innenhöhe des Unterteils. Niedrige Wände erhalten oben eine Fase.</p>
+</details>
+<details class="group" ><summary>Deckel</summary>
+<label>Deckelart<select name="lid_style"><option value="hinged">Hoher Klappdeckel</option><option value="loose">Hoher abnehmbarer Deckel · ohne Scharnier</option><option value="flat">Flacher Auflegedeckel mit Führung</option><option value="open">Offene Box · ohne Deckel</option></select></label><div class="fields"><label>Deckel-Innenhöhe (mm)<input name="lid_height" type="number" min="5" max="80" step=".1" required></label>
+<label>Deckelstärke (mm)<input name="lid_thickness" type="number" min=".8" max="10" step=".1" required></label>
+<label>Deckelführung, Tiefe (mm)<input name="lip_depth" type="number" min="1" max="15" step=".1" required></label>
+<label>Deckelspiel je Seite (mm)<input name="lid_clearance" type="number" min=".1" max="1" step=".05" required></label></div><p id="lidInfo" class="note"></p>
+<div id="openingChoice" role="group" aria-label="Öffnungshilfe vorne">
+<p class="note">Öffnungshilfe vorne</p>
+<button type="button" class="secondary" id="useTab">Zunge</button>
+<button type="button" class="secondary" id="usePocket">Fingermulde</button>
+<button type="button" class="secondary" id="useNeither">Ohne</button>
+</div>
+<button type="button" class="secondary" id="toShape" hidden>Deckelform einstellen</button>
+</details>
+<details class="group" id="tabGroup"><summary>Öffnungslasche (Zunge)</summary>
+<label>Lasche am Deckel<select name="tab_mode"><option value="auto">Automatisch am Schnapprand</option><option value="off">Ohne Lasche</option><option value="custom">Individuell einstellen</option></select></label>
+<p class="note" id="tabInfo" role="status"></p>
+<div class="fields">
+<label>Abstand messen ab<select name="tab_anchor"><option value="lip">Öffnungsrand</option><option value="roof">Deckeloberseite nach der Fase</option></select></label>
+<label>Abstand (mm)<input name="tab_margin" type="number" min="-10" max="400" step=".01" required></label>
+<label>Breitenanteil der geraden Front<input name="tab_fraction" type="number" min=".05" max="1" step=".05" required></label>
+<label>Ausladung (mm)<input name="tab_reach" type="number" min=".2" max="20" step=".1" required></label>
+<label>Stärke an der Spitze (mm)<input name="tab_gauge" type="number" min=".4" max="20" step=".1" required></label>
+<label>Winkel am Ansatz (°)<input name="tab_angle" type="number" min="0" max="65" step="1" required></label>
+<label>Fase der Lasche (mm)<input name="tab_bevel" type="number" min="0" max="10" step=".05" required></label>
+</div>
+<p class="note" id="tabHelp">0,5 entspricht der halben geraden Front. Ein größerer Winkel verbreitert den Ansatz. Unter 45° den Überhang im Slicer prüfen.</p>
+</details>
+<details class="group" id="fingerGroup"><summary>Fingermulde</summary>
+<label class="check"><input type="checkbox" name="finger">Fingermulde vorne im Deckel</label>
+<p class="note" id="fingerNote" role="status"></p>
+<div class="fields">
+<label>Abstand messen ab<select name="finger_anchor"><option value="lip">Öffnungsrand</option><option value="roof">Deckeloberseite nach der Fase</option></select></label>
+<label>Abstand (mm)<input name="finger_margin" type="number" min="-10" max="400" step=".01" required></label>
+<label>Tiefe (mm)<input name="finger_depth" type="number" min=".2" max="20" step=".05" required></label>
+<label>Höhe (mm)<input name="finger_height" type="number" min=".5" max="100" step=".1" required></label>
+<label>Breitenanteil der geraden Front<input name="finger_fraction" type="number" min=".05" max="1" step=".05" required></label>
+<label>Winkel zum Öffnungsrand (°)<input name="finger_angle" type="number" min="0" max="90" step="1" required></label>
+<label>Fase der Mulde (mm)<input name="finger_bevel" type="number" min="0" max="10" step=".05" required></label>
+</div>
+</details>
+<details class="group" id="shapeGroup"><summary>Deckelform</summary>
+<label>Teilung zwischen Box und Deckel<select name="split_mode"><option value="level">Gerade</option><option value="angle">Vorne abgesenkt · über Winkel</option><option value="drop">Vorne abgesenkt · über Millimeter</option></select></label>
+<p class="note" id="shapeHelp">Wähle unter „Deckel“ einen hohen Klappdeckel oder einen hohen abnehmbaren Deckel. Die Oberseite bleibt eben. Vorne reicht der Deckel weiter nach unten.</p>
+<svg id="shapePreview" width="100%" height="118" role="img" aria-label="Seitenansicht mit Vorderseite links und Scharnierseite rechts" hidden></svg>
+<p id="shapeInfo" role="status" class="note"></p>
+<div class="fields" id="shapeFields">
+<label>Deckelwinkel (°)<input name="split_angle" type="number" min="0" max="90" step=".1" required></label>
+<label>Absenkung vorne (mm)<input name="front_drop" type="number" min="0" max="300" step=".1" required></label>
+<label><span id="offsetLabel">Höhenversatz am Scharnier (mm)</span><input name="rear_offset" type="number" min="0" max="80" step=".1" required></label>
+<label>Einzug vorne (Anteil)<input name="front_land" type="number" min="0" max="1" step=".01" required></label>
+<label>Rundung vorne (Anteil)<input name="front_curve" type="number" min="0" max="1" step=".01" required></label>
+<label>Einzug hinten (Anteil)<input name="rear_land" type="number" min="0" max="1" step=".01" required></label>
+<label>Rundung hinten (Anteil)<input name="rear_curve" type="number" min="0" max="1" step=".01" required></label></div>
+<label class="check"><input type="checkbox" name="split_dividers">Volle Trennwände im abgesenkten Deckel fortführen</label>
+<p class="note">Ein Einzug von 0,33 entspricht 33 % der Innentiefe. Bei schräger Teilung gilt die Unterteilhöhe hinten. Die Deckelhöhe ergibt sich aus dem Höhenversatz oder bei Print-in-Place aus der gemeinsamen Druckhöhe. Beide Hälften zusammen neu berechnen.</p>
+</details>
+<details class="group" ><summary>Verschluss</summary>
+<label>Verschluss<select name="closure"><option value="rim">Schnapprand · direkt an Box und Deckel</option><option value="latch">Separater Klappriegel</option><option value="magnets">Magnetverschluss</option><option value="none">Ohne Verschluss</option></select></label>
+<div id="magnetSettings" hidden>
+<div class="fields">
+<label>Magnetform<select name="magnet_type"><option value="cylinder">Zylinder</option><option value="box">Quader</option></select></label>
+<label>Ausrichtung an der Wand<select name="Y_magnet_alignment"><option value="center">Mittig</option><option value="inside">Nach innen</option><option value="outside">Nach außen</option></select></label>
+<label>Durchmesser (mm)<input name="cylinder_diameter" type="number" min="1" max="40" step=".1" required></label>
+<label>Zylinderhöhe (mm)<input name="cylinder_height" type="number" min=".4" max="30" step=".1" required></label>
+<label>Quaderlänge (mm)<input name="box_length" type="number" min="1" max="150" step=".1" required></label>
+<label>Quadertiefe (mm)<input name="box_depth" type="number" min="1" max="40" step=".1" required></label>
+<label>Quaderhöhe (mm)<input name="box_height" type="number" min=".4" max="40" step=".1" required></label>
+<label>Magnetspiel je Seite (mm)<input name="magnet_tolerance" type="number" min="0" max="1" step=".05" required></label>
+<label>Mindestabstand der Träger (mm)<input name="minimum_magnet_gap" type="number" min="0" max="500" step=".1" required></label>
+<label>Breitenanteil der Reihe (0,1–1)<input name="magnet_array_width_factor" type="number" min=".1" max="1" step=".05" required></label>
+<label>Fase am Träger (mm)<input name="magnet_chamfer" type="number" min="0" max="1.8" step=".05" required></label>
+<label>Schichten über Magneten<input name="layers_over_magnet" type="number" min="0" max="100" step="1" required></label>
+<label>Schichthöhe für Magnete (mm)<input name="magnet_layer_height" type="number" min=".05" max=".5" step=".01" required></label>
+</div>
+<label class="check"><input name="connect_magnets" type="checkbox"> Magnetträger verbinden</label>
+<label class="check"><input name="magnet_pause_helper" type="checkbox"> Druckpausen anzeigen</label>
+<p class="note">Mit 0 Deckschichten bleiben die Taschen zum nachträglichen Einsetzen offen. Bei geschlossenen Taschen vor dem Überdrucken im Slicer eine Pause setzen.</p>
+<p class="note" role="status" id="magnetInfo"></p>
+</div>
+<div id="latchSettings" hidden>
+<div class="fields">
+<label>Anzahl Riegel<input name="latch_amount" type="number" min="1" max="24" step="1" required></label>
+<label>Riegelbreite (mm)<input name="latch_width" type="number" min="10" max="40" step=".1" required></label>
+<label>Abstand zwischen Riegeln (mm)<input name="latch_gap" type="number" min="0" max="500" step=".1" required></label>
+<label>Riegellänge (mm)<input name="latch_length" type="number" min="19" max="60" step=".1" required></label>
+<label>Riegelstärke am Blatt (mm)<input name="latch_thickness" type="number" min="1" max="5" step=".1" required></label>
+<label class="check"><input name="latch_spring" type="checkbox"> Vier diagonale Federstege</label>
+<label>Federstärke (mm, 0 = automatisch)<input name="latch_flexure_thickness" type="number" min="0" max="2" step=".05" required></label>
+<label>Düse für die Riegelfeder (mm)<input name="latch_nozzle" type="number" min=".2" max="1" step=".05" required></label>
+<label>Riegelspiel je Seite (mm)<input name="latch_tolerance" type="number" min=".1" max=".8" step=".05" required></label>
+<label>Gelenkspiel · Korrektur am Ø (mm)<input name="latch_joint_tolerance" type="number" min="-.4" max=".3" step=".05" required></label>
+<label>Fingerfreiraum am Riegel (mm)<input name="extra_finger_clearance" type="number" min="0" max="30" step=".1" required></label>
+<label>Riegelfase (mm)<input name="latch_chamfer" type="number" min="0" max="1" step=".05" required></label>
+<label>Riegeleinzug (mm)<input name="latch_inset" type="number" min="0" max="10" step=".1" required></label>
+<label>Mindestwand hinter dem Riegel (mm)<input name="latch_back_wall" type="number" min=".8" max="4" step=".1" required></label>
+<label>Überdeckung an der Fangnase (mm)<input name="latch_overlap" type="number" min=".1" max="1.3" step=".01" required></label>
+</div>
+<p class="note" role="status" id="springInfo"></p>
+<p class="note" role="status" id="scoopInfo"></p>
+<p class="note">Das Riegelspiel ist der seitliche Abstand zum Lager. Die Gelenkkorrektur verändert die 3,5-mm-Bohrung. Negative Werte machen sie enger, positive weiter.</p>
+<p class="note" role="status" id="fitInfo"></p>
+<p class="note" role="status" id="bevelInfo"></p>
+<p class="note" role="status" id="leverInfo"></p>
+<p class="note">Die Länge reicht von der Unterkante der Achsrolle bis zur Griffspitze. Die Stärke gilt für das flache Blatt. Die Achse bleibt bei 3 mm Durchmesser.</p>
+<p class="note">Der Einzug verkürzt zuerst den Abstand durch die Rippen. Reicht die Wand hinter dem Lager nicht aus, wird sie innen lokal verstärkt.</p>
+<p class="note" role="status" id="insetInfo"></p>
+<p class="note" role="status" id="latchInfo"></p>
+<p class="note">Der Abstand zählt von Kante zu Kante. Mehr Überdeckung hält den Deckel stärker zurück. Die Öffnungskraft hängt auch vom Material ab. Zuerst eine Passungsprobe drucken.</p>
+</div>
+<label class="check"><input name="guide" type="checkbox"> Führungsrand am Deckel</label>
+<div class="fields" id="guideFields">
+<label>Führungshöhe (mm)<input name="guide_height" type="number" min=".2" max="6" step=".1" required></label>
+<label>Schräge (mm)<input name="guide_offset" type="number" min="-.5" max="1" step=".1" required></label>
+<label>Führungsspiel (mm)<input name="guide_play" type="number" min=".02" max=".6" step=".01" required></label>
+</div>
+<p class="note" role="status" id="guideInfo"></p>
+<label class="check"><input name="seal" type="checkbox"> Umlaufende TPU-Dichtung</label>
+<div class="fields">
+<label>Nutbreite (mm)<input name="seal_slot" type="number" min="1.2" max="4" step=".1" required></label>
+<label>Dichtungshöhe vor dem Schließen (mm)<input name="seal_height" type="number" min="1.2" max="4" step=".1" required></label>
+<label>Kompression (%)<input name="seal_squeeze" type="number" min="5" max="35" step="1" required></label>
+<label>Spiel je Seite (mm)<input name="seal_play" type="number" min=".05" max=".3" step=".05" required></label>
+</div>
+<p id="sealInfo" class="note" role="status" hidden></p>
+<label>Randbauart<select name="rim_construction"><option value="recessed">Deckelzunge · in der Boxwand</option><option value="raised">Erhöhte Zunge am Unterteil</option></select></label>
+<label>Rastüberstand am Schnapprand (mm)<input name="rim_hold" type="number" min=".1" max=".35" step=".05" required></label>
+<details><summary>Schnapprand abstimmen</summary><button type="button" class="secondary" id="rimPreset">Deckelzunge mit empfohlenen Randwerten einsetzen</button><div class="fields" id="rimFields">
+<label>Profilhöhe bestimmen<select name="rim_height_mode"><option value="fixed">Unabhängige Höhe in mm</option><option value="factor">Rastüberstand × Höhenfaktor</option></select></label>
+<label>Profilhöhe (mm)<input name="rim_height" type="number" min=".6" max="20" step=".1" required></label>
+<label>Höhenfaktor<input name="rim_height_factor" type="number" min="1" max="60" step=".1" required></label>
+<label>Passungsspiel am Rand (mm)<input name="rim_clearance" type="number" min=".02" max=".6" step=".01" required></label>
+<label>Spalt zwischen Box und Deckel (mm)<input name="rim_joint_gap" type="number" min=".1" max="1" step=".05" required></label>
+</div><label class="check"><input name="rim_inverted" type="checkbox"> <span id="rimSideLabel">Randseite wählen</span></label>
+<p id="rimInfo" class="note" role="status"></p><p class="note">Mehr Spiel erleichtert das Öffnen. Startwerte für die Deckelzunge sind 0,2 mm Rastüberstand, Faktor 6 für 1,2 mm Profilhöhe, 0,03 mm Spiel und 0,1 mm Fuge. Bei gerader Teilung ist außen ungefähr die halbe Fuge sichtbar, bei abgesenkter die ganze. Änderungen zuerst mit einer kleinen Passungsprobe testen.</p></details>
+</details>
+<details class="group" ><summary>Scharnier</summary>
+<label>Scharnierart<select name="hinge_style"><option value="pin">Stiftscharnier · Filament oder Metall</option><option value="snap">Schnappscharnier · randnah einklipsen</option><option value="pip">Print-in-Place · gemeinsam drucken</option><option value="cone">Schnappscharnier · bündig mit Konuszapfen</option></select></label><label>Scharnierstift<select name="hinge_pin"><option value="filament">Filamentstück · Ø 1,75 mm</option><option value="m3">Metallstab · Ø 3 mm (M3)</option></select></label><label>Stiftscharnier · Anbindung<select name="hinge_mount"><option value="integrated">Bündig in der Rückwand</option><option value="offset">Mit einstellbarer Ausladung</option><option value="legacy">Feste Rollengröße je Stiftart</option></select></label>
+<label class="check"><input name="hinge_closed_rim" type="checkbox"> Durchgehender Rand · Lücken neben dem Scharnier schließen</label>
+<label>Rollenanschluss<select name="hinge_closed_position"><option value="joined">Direkt am Rand</option><option value="outside">Mit Abstand</option></select></label>
+<p id="closedHingeInfo" class="note" role="status"></p>
+<label>Rollendurchmesser (mm)<input name="hinge_diameter" type="number" min="3.6" max="30" step=".1" required></label>
+<label>Manuelle Rollen-Ausladung über die Außenwand (mm)<input name="hinge_outset" type="number" min="0" max="20" step=".05" required></label>
+<label>Print-in-Place · Achsausladung (Faktor × Radius)<input name="pip_outset" type="number" min="0" max="3" step=".05" required></label>
+<label>Zusätzlicher Schalenabstand in Drucklage (mm)<input name="pip_separation" type="number" min="0" max="2" step=".01" required></label>
+<label>Düsengröße für die Zapfen (mm)<input name="pip_nozzle" type="number" min=".2" max="1" step=".01" required></label>
+<label>Schichthöhe für die Randfuge (mm)<input name="pip_layer" type="number" min=".05" max=".5" step=".01" required></label>
+<p id="pipInfo" class="note" hidden></p>
+<p id="hingeInfo" class="hint"></p><details><summary>Scharnier abstimmen</summary><div class="fields">
+<label>Rollenaufteilung<select name="hinge_spacing_mode"><option value="pitch">Ungefährer Mittenabstand</option><option value="length">Gewünschte Rollenlänge</option><option value="reference">Mindestabstand der Rollenmitten</option></select></label>
+<label><span id="rollerGoal">Rollenlänge (mm)</span><input name="hinge_length_target" type="number" min="1" max="100" step=".1" required></label>
+<label>Abstand Mitte zu Mitte (mm)<input name="hinge_segment_size" type="number" min="4" max="12" step=".5" required></label>
+<label>Lücke zwischen den Rollen (mm)<input name="hinge_axial_gap" type="number" min=".2" max="1" step=".05" required></label>
+<label>Zusätzliche gemeinsame Spielzugabe (mm)<input name="hinge_fit_extra" type="number" min="0" max=".4" step=".025" required></label>
+<p class="note" data-separate-hinge>Die zusätzliche Zugabe verkürzt jede Rolle an beiden Stirnseiten und vergrößert den Freiraum zur Wand. 0,1 mm Zugabe macht die Lücke insgesamt 0,2 mm breiter. Die Rollenanzahl bleibt dabei gleich. Zu kurze Rollen werden abgelehnt. Die Ziellänge bestimmt eine gleichmäßige Aufteilung mit ungerader Rollenanzahl; das tatsächliche Maß kann abweichen. Die Deckel-Endrollen bleiben für Einschub und Anschlag verlängert.</p>
+<p id="hingeLayoutInfo" class="note" role="status"></p>
+<label>Fase an Rollenenden und Bohrungseingängen (mm)<input name="hinge_end_bevel" type="number" min="0" max="5" step=".05" required></label>
+</div>
+<label class="check"><input name="hinge_compact_clearance" type="checkbox"> Schmale Spalte über und unter den Rollen</label>
+<div class="fields">
+<label>Drehspiel an der Wandfreistellung (mm)<input name="hinge_relief_gap" type="number" min="0" max="2" step=".05" required></label>
+<label>Zusätzlicher Freistellwinkel (°)<input name="hinge_relief_angle" type="number" min="0" max="60" step="1" required></label>
+<p class="note" data-separate-hinge>Drehspiel schafft Platz zwischen Rolle und Wand. Ein größerer Freistellwinkel entfernt mehr Wandmaterial. Er gibt keinen Öffnungswinkel vor.</p>
+<p class="note" data-separate-hinge>Die Fase schrägt Rollenenden und Bohrungseingänge ab. Bei 0 mm bleiben die Kanten gerade. Für eine kleine Fase mit 0,2 mm beginnen. Die Endkappen bleiben geschlossen.</p>
+<label>Filamentkanal, Durchmesser (mm)<input name="filament_bore_diameter" type="number" min=".4" max="3.2" step=".05" required></label>
+<label>Stiftkanal · Zuschlag zum Durchmesser (mm)<input name="pin_extra_diameter" type="number" min="0" max=".6" step=".05" required></label>
+<p class="note" role="status" id="pinBoreInfo"></p>
+<label>Biegung der Filamenteinführung (0–1)<input name="filament_bend" type="number" min="0" max="1" step=".05" required></label>
+<label>Richtung der Filamenteinführung (°)<input name="filament_direction" type="number" min="-180" max="90" step="1" required></label>
+<label>Klemmung am Schnappscharnier (mm)<input name="snap_clamp" type="number" min=".05" max=".5" step=".05" required></label>
+<label>Durchmesserspiel am Schnappscharnier (mm)<input name="snap_play" type="number" min=".15" max=".6" step=".05" required></label>
+</div><p class="note" data-separate-hinge id="pinHelp">Bei 0 Biegung läuft der Kanal gerade. Ohne durchgehenden Rand zeigt der Eingang bei 0° nach oben und bei 90° nach innen. Mit durchgehendem Rand führt er nach außen. Für 1,75-mm-Filament muss der Kanal mindestens 1,75 mm weit sein. Beide Hälften zusammen neu berechnen und die Passung testen.</p><p class="note" id="snapHelp" hidden>Die Zapfen rasten ohne Stift in die Deckellager ein. Den Deckel rechtwinklig öffnen und die Lager nacheinander einklipsen. Bei Widerstand die Klemmung an einer Passungsprobe verringern. Unter den Zapfen örtlich Stützen vorsehen.</p></details>
+</details>
+<details class="group" ><summary>Verstärkungen</summary>
+<label class="check"><input name="ribs" type="checkbox"> Verstärkungsrippen außen</label>
+<label class="check"><input name="lid_ribs" type="checkbox">Rippen auch am hohen Deckel</label><p class="note">Die Außenfase lässt Schale und Rippen in einer gemeinsamen 45°-Schräge auslaufen. Bei 0 mm bleibt die Kante gerade. Am Deckel enden die hinteren Rippen oberhalb des Scharniers. Bleiben nach der Fase weniger als 1,2 mm gerade Rippe, entfallen sie dort.</p>
+<details><summary>Rippenmaße</summary><div class="fields">
+<label>Rippentiefe (mm)<input name="rib_depth" type="number" min=".5" max="6" step=".1" required></label>
+<label>Rippenbreite (mm)<input name="rib_width" type="number" min="2" max="12" step=".1" required></label>
+<label>Rippenabstand, ungefähr (mm)<input name="rib_spacing" type="number" min="10" max="80" step="1" required></label>
+</div></details>
+</details>
+<details class="group" ><summary>Griff</summary>
+<label class="check"><input name="handle" type="checkbox"> Klappgriff ergänzen</label>
+<div class="fields">
+<label>Befestigung<select name="carry_attachment"><option value="snap">Einklipsen</option><option value="screw">Verschrauben</option></select></label>
+<label>Griffarme<select name="carry_position"><option value="inside">Zwischen den Lagern</option><option value="outside">Außen an den Lagern</option></select></label>
+<label>Maßbezug und Lager<select name="carry_span_mode"><option value="width">Griffbreite · kompakte Lager</option><option value="spacing">Lagerabstand · breite Lager</option></select></label>
+<label>Lagerabstand Mitte zu Mitte (mm, 0 = automatisch)<input name="carry_mount_spacing" type="number" min="0" max="240" step=".1" required></label>
+<label>Griffbreite ohne Pins (mm)<input name="handle_width" type="number" min="40" max="200" step=".1" required></label>
+<label>Griffhöhe bis Stegmitte (mm)<input name="handle_reach" type="number" min="18" max="60" step=".1" required></label>
+<label>Griffquerschnitt (mm)<input name="carry_section" type="number" min="5" max="10" step="0.5" required></label>
+<label>Lagerbohrung Ø (mm)<input name="carry_bore" type="number" min="3" max="5" step="0.1" required></label>
+<label>Seitenspiel je Seite (mm)<input name="carry_clearance" type="number" min="0.15" max="1" step="0.05" required></label>
+<label>Federarmstärke (mm)<input name="carry_snap_arm" type="number" min="2.4" max="4" step="0.2" required></label>
+<label>Griffpin Ø (mm)<input name="carry_pin_diameter" type="number" min="2.5" max="4" step="0.1" required></label>
+<label>Pinlänge ab Griffseite (mm)<input name="carry_pin_length" type="number" min="1" max="6" step="0.1" required></label>
+<label>Durchmesserspiel der Pins (mm)<input name="carry_snap_clearance" type="number" min="0.15" max="0.5" step="0.05" required></label>
+<label>Eingriff ins Lager (mm)<input name="carry_snap_engagement" type="number" min="1" max="2.5" step="0.1" required></label>
+</div><p id="gripInfo" class="note" role="status"></p>
+<p class="note">Die Griffprobe enthält beide Lager und den vollständigen Griff. Vor dem Druck der Box die Passung und freie Drehung prüfen.</p>
+</details>
+
+<details class="group"><summary>Oberflächen und Texturen</summary>
+<label>Wandoberfläche<select name="finish"><option value="smooth">Glatt</option><option value="emboss">Relief</option><option value="lattice">Gitter / Gerüst</option></select></label>
+<label class="check"><input name="match_lid" type="checkbox">Muster auf dem Deckel fortsetzen</label>
+<label class="check"><input name="wrap_corners" type="checkbox">Muster über abgerundete Ecken führen</label>
+<label>Gittermuster<select name="lattice"><option value="asanoha">Asanoha</option><option value="herringbone">Fischgrät</option><option value="bamboo">Bambusgeflecht</option><option value="slots">Langlöcher · abgerundet</option><option value="voronoi">Voronoi · unregelmäßige Zellen</option><option value="basket">Korbgeflecht · wechselnde Schlitzpaare</option><option value="honeycomb">Waben</option><option value="braid">Geflecht</option><option value="gyroid">Gyroid · Wellengeflecht</option><option value="weave3">Diagonalgeflecht · über und unter</option><option value="hex3">Waben · profiliert</option><option value="gyro3">Gyroid · räumlich mit Innenwand</option></select></label><p class="note" id="gridHint" hidden>Mit 0 Innenwandanteil entstehen Durchbrüche. Größere Zellen lassen mehr Platz für Öffnungen.</p><p class="note" id="gyroHint" hidden>Räumlicher Gyroid benötigt mindestens 0,4 mm Innenwand, Auflösung ab 4 und Steganteil 0,18 bis 0,8. Eine größere Zelle verkürzt die Berechnung.</p>
+<div class="fields">
+<label>Zellgröße (mm)<input type="number" name="cell_pitch" min=".1" max="250" step=".1" required></label>
+<label>Steganteil (0,01–0,99)<input type="number" name="strut" min=".01" max=".99" step=".01" required></label>
+<label>Innenwandanteil (0 = offen)<input type="number" name="lining" min="0" max="1" step=".025" required></label>
+<label>Zellauflösung (1–20)<input type="number" name="cell_quality" min="1" max="20" step="1" required></label></div>
+<label class="check"><input type="checkbox" name="overlay">Gerüst mit Relief kombinieren</label>
+<label>Texturmuster<select name="motif"><option value="bands">Streifen</option><option value="kite">Rauten</option><option value="tile">Abgeflachte Rauten</option><option value="flutes">Rippen</option><option value="channel">Runde Rippen</option><option value="stone">Körnung</option><option value="waves">Wellen</option><option value="blocks">Würfel</option><option value="cells">Sechsecke</option><option value="grain">Holzmaserung mit Ästen</option><option value="grain_classic">Holzmaserung · gewellte Linien</option><option value="voronoi">Voronoi · Zellen</option><option value="japandi">Japandi · Bögen</option></select></label>
+<div class="fields">
+<label>Mustergröße (mm)<input type="number" name="period" min=".1" max="250" step=".1" required></label>
+<label>Relieftiefe (mm, negativ kehrt um)<input type="number" name="relief" min="-10" max="10" step=".05" required></label>
+<label>Maserungstiefe (mm)<input type="number" name="grain_depth" min="0" max="2" step=".05" required></label>
+<label>Intensität (%)<input type="number" name="grain_strength" min="0" max="100" step="1" required></label>
+<label>Maserungsabstand (mm)<input type="number" name="grain_pitch" min=".8" max="8" step=".1" required></label>
+<label>Reliefauflösung (8–128)<input type="number" name="detail" min="8" max="128" step="8" required></label>
+<label>Tiefenanteil als Wandzugabe (0–1)<input type="number" name="wall_share" min="0" max="1" step=".05" required></label>
+</div><label class="check"><input name="turn_pattern" type="checkbox">Muster um 90° drehen</label>
+<p class="note" id="surfaceNote"></p>
+<p class="note">Für eigene Bilder oder einzelne Flächen nach dem Berechnen „Druck vorbereiten“ und BumpMesh öffnen. Große Modelle werden mit begrenzter Detaildichte erzeugt.</p></details>
+<details class="group"><summary>Berechnung</summary>
+<label>Modellauflösung (Segmente je Kreis)<input type="number" name="resolution" min="8" max="128" step="8" required aria-describedby="resolutionInfo"></label>
+<div class="resolutionDemo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#afbfba" stroke-dasharray="2 2"/><polygon id="resolutionShape" fill="#dbe8e1" stroke="#245443" stroke-width="1.5"/></svg>
+<p id="resolutionInfo" class="note" role="status"></p></div>
+<p class="note">8 bis 128 in 8er-Schritten. 64 ist Standard. Höhere Werte glätten Rundungen und vergrößern meist die STL. Die Reliefauflösung bleibt separat einstellbar.</p>
+<label>Maximale Dauer je Teil<select name="time_limit"><option value="auto">Automatisch · 2 min / Gridfinity 10 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option></select></label></details>
+</fieldset></form>
+<p id="draftStatus" class="note" role="status"></p>
+<details><summary>Druck und Montage</summary><p class="note">Zum Öffnen eines Schnapprands die Deckellasche vorsichtig anheben; der Rand gibt elastisch nach. Größerer Rastüberstand hält strammer. Neue Passungen zuerst an einer kleinen Probe prüfen. Beim separaten Klappriegel die obere Lasche vorsichtig nach vorne ziehen und den Riegel aufklappen. Nur der Klappdeckel besitzt ein Scharnier: Beim Filamentscharnier 1,75-mm-Filament über die runde Mündung unter der rechten geschlossenen Deckel-Endrolle in den gebogenen Kanal führen und bis zum linken Anschlag schieben. Je nach Anbindung sitzen die Lager am Rand oder kurz außerhalb. Zum Herausziehen einen Überstand lassen; eine Auszugssicherung fehlt noch. Alternativ durchgehenden 3-mm-Metallstab verwenden. Riegel, Fangnase und Griffpins benötigen örtlich Stützmaterial. Eine optionale TPU-Dichtung steht beim Klappriegel zur Verfügung. Der neue umlaufende Schnapprand des abnehmbaren Deckels und das kompakte Schnappscharnier sind noch praktisch zu prüfen.</p></details>
+</aside><section class="workspace">
+<nav><button id="modelTab" aria-pressed="true">3D-Modell</button><button id="planTab">Fachplan</button><button id="printTab">Druck vorbereiten</button></nav>
+<section id="modelPage">
+<div class="view-title"><button id="viewAll" disabled>Gesamt</button><button id="viewPip" type="button" disabled hidden>Druckpaar</button><button id="viewBody" type="button" disabled>Unterteil</button><button id="viewLid" type="button" disabled>Deckel</button><button id="viewSeal" type="button" disabled>TPU-Dichtung</button><button id="viewLatch" type="button" disabled>Riegel</button><button id="viewHandle" type="button" disabled>Griff</button><button id="viewMounts" type="button" disabled>Griffhalter-Probe</button></div>
+<div id="stage"><div id="viewer"></div><div id="extent"></div><div id="badge">Entwurf</div></div>
+<div class="tools"><button id="home">Perspektive</button><button id="top">Oben</button><button id="front">Vorne</button><button id="back">Hinten</button><button id="side">Seite</button><button id="full">Vollbild</button>
+<label class="check">Farbe <input type="color" id="tint" value="#448b7b"></label>
+<label class="check"><input type="checkbox" id="cut"> Schnitt</label></div>
+<div id="motion" hidden><label id="angleLabel">Deckel <input id="angle" type="range" min="0" max="180" value="0"><output id="degrees">0°</output></label>
+<label><input type="checkbox" id="explode"> Explosionsansicht</label><label><input type="checkbox" id="transparent"> Deckel transparent</label></div>
+<p id="previewInfo" class="note" role="status">Noch kein Modell berechnet.</p></section>
+<section id="planPage" hidden><h2>Deine Aufteilung</h2><p id="partitionNote">Ein Fach anklicken und nur diesen Bereich weiter aufteilen.</p><div class="planViews"><svg id="layout" viewBox="0 0 120 80" aria-label="Aufteilung der Box" role="group"></svg>
+<div class="liveBox"><div id="livePlan" aria-label="Drehbare 3D-Skizze des Unterteils"></div>
+<button type="button" id="liveHome" title="Blickwinkel zurücksetzen">Vorderansicht von oben</button>
+<span id="liveLabel">3D-Livevorschau</span></div></div>
+<p class="note" id="liveMeasure"></p><p id="compartment">Kein Fach gewählt</p><div id="freePartitionTools"><div class="split-controls"><label>Teilung · Verhältnis oder mm<input id="ratio" aria-label="Teilungsverhältnis" value="2:3" placeholder="2:3 oder 45 mm"></label><button id="splitX" type="button" disabled>Links / rechts teilen</button><button id="splitY" type="button" disabled>Vorne / hinten teilen</button><button id="clear" type="button" disabled>Alle Teilungen entfernen</button></div><p class="note">2:3 teilt im Verhältnis. 45 mm legt die linke Breite oder vordere Tiefe fest. Mit Umschalt-Klick mehrere Fächer wählen. Die Trennwandstärke wird vorher abgezogen. Rundungen begrenzen den Platz in den Ecken.</p></div>
+<div id="wallTools" hidden><label id="wallLabel">Wandposition (mm)<input type="number" id="mm" step="any" min="5"></label>
+<label>Eigene Höhe (mm)<input type="number" min="0.1" step="any" placeholder="Standard" id="ownHeight"></label>
+<button id="setMm">Maße übernehmen</button><button id="equal">Halbieren</button><button id="merge">Teilung aufheben</button></div></section>
+<section id="printPage" hidden><h2>Druck vorbereiten</h2>
+<label>Projektname<input id="project" value="Boxwerk-Free" maxlength="60"></label>
+<div class="fields"><label>Druckbett Breite (mm)<input type="number" id="bedX" min="1" value="256"></label><label>Druckbett Tiefe (mm)<input type="number" id="bedY" min="1" value="256"></label></div>
+<button id="sample" hidden>Kleine Passungsprobe berechnen</button><p id="sampleHelp" class="note" hidden>Erstellt ein separates Druckpaar bis 70 × 50 mm innen mit der gewählten Mechanik, ohne Griff und Fächer. Bei mehreren Riegeln wird ein einzelner getestet. Dein Entwurf bleibt erhalten.</p><details><summary>Druckprofil und Passungen</summary>
+<p class="note">Eigene erprobte Einstellungen im Browser speichern. Material, Düse und Schichthöhe erscheinen im Druckhinweis. Das Laden übernimmt die gespeicherten Passungen in den Entwurf. Es ändert keine Slicer-Einstellungen.</p>
+<div class="fields"><label>Material<input id="material" list="materials" placeholder="z. B. PLA" maxlength="40"></label>
+<datalist id="materials"><option>PLA</option><option>PETG</option><option>ASA</option></datalist>
+<label>Düse (mm)<input type="number" id="nozzle" min=".1" step=".05" value=".4"></label>
+<label>Schichthöhe (mm)<input id="layer" type="number" min=".01" step=".01" value=".2"></label></div>
+<button id="storeProfile">Profil mit aktuellen Passungen sichern</button><div id="profiles"></div>
+<p id="profileNote" class="note"></p></details>
+<p id="report">Bitte zuerst berechnen.</p><button id="zip" disabled>Druckpaket als ZIP</button><div id="downloads"></div>
+<h3>BumpMesh · einzelne Flächen gestalten</h3>
+<p>Eine Druckdatei öffnen und die gewünschten Flächen auswählen. Die Ausgangsdatei bleibt erhalten.</p>
+<div id="transfer" class="tools"></div><p id="transferNote" role="status"></p>
+<div id="textures" class="tools"></div><a id="bumpLink" href="./static/bumpmesh/index.html" target="_blank" rel="noopener">BumpMesh ohne Entwurf öffnen</a> · <a href="./source.zip">Quellcode und Lizenzen</a></section>
+<div class="actions"><div><div id="dimensions"></div><p id="status" role="status">Lokale Berechnung wird geladen …</p><button id="fix" hidden>6,4 mm übernehmen</button></div><div><button id="cancel" type="button" hidden>Berechnung abbrechen</button><button type="submit" form="design" class="primary" id="calculate" disabled>Box und Deckel berechnen</button><button type="button" class="secondary" id="testHandle" disabled>Nur Griffprobe berechnen</button></div></div>
+</section></main>
+<dialog id="library" aria-label="Vorlagen und Projekte">
+<div class="libraryTop"><div class="libraryNav">
+<button id="showTemplates" aria-controls="galleryPanel">Vorlagen</button>
+<button id="showProjects" aria-controls="projectsPanel">Meine Projekte</button>
+<button id="close">Schließen</button></div>
+<div id="galleryFilters"><input type="search" id="templateSearch" placeholder="Vorlage suchen …" aria-label="Vorlage suchen">
+<select id="templateCategory" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
+<span id="templateCount" role="status"></span><button id="clearTemplates" hidden>Filter löschen</button></div></div>
+<div id="galleryPanel"><p id="galleryError" role="alert" hidden></p><div id="templates"></div></div>
+<div id="projectsPanel" hidden>
+<h2 id="locationTitle">Meine Projekte in diesem Browser</h2>
+<label>Projektname<input id="title" maxlength="60"></label><button id="keep">Version speichern</button><button id="bin">Papierkorb</button>
+<p id="libraryNote" role="status"></p><p id="usage" class="note"></p><div id="saved"></div></div></dialog>
+<footer><span id="offline">Berechnung im Browser · keine automatische Sicherung</span> · Boxwerk Free · eigene Anwendung unter AGPL-3.0-only · 3D-Ansicht: Three.js unter MIT · Berechnung auf diesem Gerät mit OpenSCAD und Pyodide</footer>
+<script type="module" src="./static/app.js"></script></body></html>
