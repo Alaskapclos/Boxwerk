@@ -139,6 +139,10 @@ class Design:
     snap_clamp: float = .2
     snap_play: float = .3
     hinge_pin: str = "filament"
+    metal_diameter: float = 3
+    metal_clearance: float = .3
+    metal_length: float = 45
+    metal_count: str = "auto"
     filament_bore_diameter: float = 2.15
     pin_extra_diameter: float = 0
     filament_bend: float = .6
@@ -215,6 +219,7 @@ class Design:
 
 
 RANGES = {
+    'metal_diameter': (1, 10), 'metal_clearance': (0, 1.5), 'metal_length': (12, 300),
     'total_height':(5,400),'build_layer':(.05,1),'build_nozzle':(.1,2),
     'finger_depth':(.2,20),'finger_height':(.5,100),'finger_margin':(-10,400),
     'finger_fraction':(.05,1),'finger_angle':(0,90),'finger_bevel':(0,10),
@@ -271,6 +276,8 @@ RANGES = {
 
 
 def pin_bore(d):
+    if d.hinge_pin=='metal':
+        return round(d.metal_diameter+d.metal_clearance,8)
     base = d.filament_bore_diameter if d.hinge_pin == 'filament' else 3.5
     return round(base + d.pin_extra_diameter, 8) if d.hinge_style == 'pin' and d.lid_style == 'hinged' else base
 
@@ -283,7 +290,7 @@ def parse(data):
         v = values[name]
         if type(v) not in (int, float) or not math.isfinite(v) or not low <= v <= high:
             unit = ' %' if name=='seal_squeeze' else '°' if name in ('filament_direction','hinge_relief_angle') else '' if name in ('pip_outset','filament_bend','rim_height_factor','grid_x','grid_y','grid_z','grid_magnet_layers') else ' mm'
-            label = {'carry_clearance':'Griffseitenspiel','carry_section':'Griffquerschnitt','carry_snap_arm':'Griffarm','carry_bore':'Griffbohrung','carry_pin_diameter':'Griffpindurchmesser','carry_mount_spacing':'Grifflagerabstand','carry_pin_length':'Griffpinlänge','carry_snap_clearance':'Griffpinspiel','carry_snap_engagement':'Griffpineingriff','latch_flexure_thickness':'Riegelfeder','latch_nozzle':'Riegeldüse','extra_finger_clearance':'Fingerfreiraum am Riegel','latch_tolerance':'Riegelspiel','latch_joint_tolerance':'Riegelgelenkspiel','latch_chamfer':'Riegelfase','latch_length':'Riegellänge','latch_thickness':'Riegelstärke','latch_inset':'Riegeleinzug','latch_back_wall':'Riegelrestwand','latch_gap':'Riegelabstand','latch_width':'Riegelbreite','latch_overlap':'Riegelüberstand','guide_height':'Führungsrandhöhe','guide_play':'Führungsrandspiel','guide_offset':'Führungsrandschräge','divider_bevel':'Trennwandfase','seal_slot':'Nutbreite','seal_height':'Dichtungshöhe','seal_squeeze':'Kompression','seal_play':'Dichtungsspiel','grid_x':'Rasterbreite','grid_y':'Rastertiefe','grid_z':'Höhenraster','grid_magnet_layers':'Bodenschichten unter den Magneten'}.get(name,name)
+            label = {'metal_diameter':'Metallstift','metal_clearance':'Bohrungsspiel','metal_length':'Scharnierbreite','carry_clearance':'Griffseitenspiel','carry_section':'Griffquerschnitt','carry_snap_arm':'Griffarm','carry_bore':'Griffbohrung','carry_pin_diameter':'Griffpindurchmesser','carry_mount_spacing':'Grifflagerabstand','carry_pin_length':'Griffpinlänge','carry_snap_clearance':'Griffpinspiel','carry_snap_engagement':'Griffpineingriff','latch_flexure_thickness':'Riegelfeder','latch_nozzle':'Riegeldüse','extra_finger_clearance':'Fingerfreiraum am Riegel','latch_tolerance':'Riegelspiel','latch_joint_tolerance':'Riegelgelenkspiel','latch_chamfer':'Riegelfase','latch_length':'Riegellänge','latch_thickness':'Riegelstärke','latch_inset':'Riegeleinzug','latch_back_wall':'Riegelrestwand','latch_gap':'Riegelabstand','latch_width':'Riegelbreite','latch_overlap':'Riegelüberstand','guide_height':'Führungsrandhöhe','guide_play':'Führungsrandspiel','guide_offset':'Führungsrandschräge','divider_bevel':'Trennwandfase','seal_slot':'Nutbreite','seal_height':'Dichtungshöhe','seal_squeeze':'Kompression','seal_play':'Dichtungsspiel','grid_x':'Rasterbreite','grid_y':'Rastertiefe','grid_z':'Höhenraster','grid_magnet_layers':'Bodenschichten unter den Magneten'}.get(name,name)
             raise ValueError(f'{label}: erlaubt sind {low} bis {high}{unit}.')
     if (values['carry_attachment'] not in ('snap','screw') or
         values['carry_position'] not in ('inside','outside') or
@@ -311,8 +318,10 @@ def parse(data):
         values[key] = int(count)
     if values['lid_style'] not in ('flat', 'hinged', 'loose', 'open'):
         raise ValueError('Deckelart muss offen, flach, abnehmbar oder mit Scharnier sein.')
-    if values['hinge_pin'] not in ('filament', 'm3'):
-        raise ValueError('Scharnierstift muss 1,75-mm-Filament oder M3 sein.')
+    if values['metal_count'] not in ('auto','1','2','3'):
+        raise ValueError('Metallscharniere: automatisch oder 1 bis 3 wählen.')
+    if values['hinge_pin'] not in ('filament', 'm3', 'metal'):
+        raise ValueError('Unbekannter Scharnierstift.')
     if values['closure'] not in ('rim', 'latch', 'magnets', 'none'):
         raise ValueError('Unbekannter Verschluss.')
     if values['magnet_type'] not in ('cylinder','box') or values['Y_magnet_alignment'] not in ('center','outside','inside'):
@@ -965,6 +974,40 @@ def pip_geometry(d):
                 pip_joint=d.rim_joint_gap if d.height_mode!='parts' or d.closure=='rim' or d.split_mode!='level' else .6)
 
 
+def metal_pin(d):
+    return d.lid_style=='hinged' and d.hinge_style=='pin' and d.hinge_pin=='metal'
+
+
+def metal_layout(d):
+    """Independent, coaxial bearings. Gaps are internal to each cut length."""
+    length=d.metal_length
+    usable=d.width-2*d.outer_inset-4
+    space=max(8,2*pin_bore(d))
+    capacity=min(3,math.floor((usable+space+1e-8)/(length+space)))
+    count=max(1,capacity) if d.metal_count=='auto' else int(d.metal_count)
+    gap=d.hinge_axial_gap+2*d.hinge_fit_extra
+    minimum=max(3,1.25*pin_bore(d),2*d.hinge_end_bevel+1)
+    shortest=3*minimum+2*gap
+    longest=(usable-(count-1)*space)/count
+    if longest<shortest-1e-8:
+        raise ValueError('Metallscharnier: Zu wenig gerade Rückwand. Weniger Scharniere, dünnere Stifte oder eine breitere Box wählen.')
+    if length>longest+1e-8:
+        raise ValueError(f'Metallscharnier: Bei dieser Aufteilung höchstens {math.floor(longest*10+1e-7)/10:g} mm Stiftlänge wählen oder die Box verbreitern.')
+    if length<shortest-1e-8:
+        raise ValueError(f'Metallscharnier: Für drei tragende Rollen mindestens {math.ceil(shortest*10-1e-7)/10:g} mm Stiftlänge wählen.')
+    # An odd number leaves both outer bearings on the lid.
+    cells=3
+    target=max(d.hinge_diameter,minimum+gap)
+    while (length+gap)/(cells+2)>=target:
+        cells+=2
+    pitch=(length+gap)/cells
+    first=-length/2 if count==1 else -usable/2
+    step=0 if count==1 else (usable-length)/(count-1)
+    segments=[[first+k*step+j*pitch,pitch-gap,1-j%2]
+              for k in range(count) for j in range(cells)]
+    return count,segments
+
+
 def hinge_geometry(d):
     """Own full-back layout with special filament end bearings.
 
@@ -1037,7 +1080,13 @@ def hinge_geometry(d):
             radius=min(18,(terminal-segments[-1][0]-2.6)/math.sin(angle)) if angle else 0
             pin_length+=radius*angle-radius*math.sin(angle)+4
     active=d.lid_style=='hinged' and d.hinge_style in ('pin','cone') and d.hinge_mount!='legacy'
-    solid_profile=active and (d.hinge_style=='cone' or d.hinge_spacing_mode!='pitch' or (d.closure=='rim' and (d.rim_construction=='recessed' or d.rim_height_mode!='fixed' or d.rim_height!=3.2 or d.rim_clearance!=.18 or d.rim_inverted or d.rim_joint_gap!=.6)))
+    if metal_pin(d):
+        _,segments=metal_layout(d)
+        count=len(segments)
+        span=segments[-1][0]+segments[-1][1]-segments[0][0]
+        terminal=span/2
+        pin_length=d.metal_length
+    solid_profile=active and (metal_pin(d) or d.hinge_style=='cone' or d.hinge_spacing_mode!='pitch' or (d.closure=='rim' and (d.rim_construction=='recessed' or d.rim_height_mode!='fixed' or d.rim_height!=3.2 or d.rim_clearance!=.18 or d.rim_inverted or d.rim_joint_gap!=.6)))
     outer,inset=pin_section(d) if solid_profile else ([],[])
     return {'hinge_terminal':terminal, 'hinge_cells':count, 'hinge_span':span,
             'hinge_solid_profile':solid_profile,'hinge_section_outer':outer,'hinge_section_inset':inset,
@@ -1047,7 +1096,7 @@ def hinge_geometry(d):
             'snap_pin_length':min(1.6,(pitch-d.hinge_axial_gap-.6)/2),
             'hinge_bore_d':pin_bore(d),
             'hinge_stop':1.2 if d.hinge_pin == 'filament' else 0,
-            'hinge_pin_length':round(pin_length, 1)}
+            'hinge_pin_length':pin_length if metal_pin(d) else round(pin_length, 1)}
 
 
 def hinge_summary(d):
@@ -1055,6 +1104,11 @@ def hinge_summary(d):
     if d.lid_style!='hinged' or d.hinge_style not in ('pin','cone') or d.hinge_mount=='legacy':
         return None
     h=hinge_geometry(d)
+    if metal_pin(d):
+        n,_=metal_layout(d)
+        return dict(metal_count=n,roller_diameter=d.hinge_diameter,outset=d.hinge_outset,
+                    count=h['hinge_cells'],regular_length=h['hinge_segments'][0][1],
+                    axial_gap=h['hinge_effective_gap'],relief_gap=h['hinge_effective_relief'])
     return {'count':h['hinge_cells'],
             'regular_length':min(s[1] for s in h['hinge_segments'][1:-1]),
             'axial_gap':h['hinge_effective_gap'],
@@ -1177,6 +1231,12 @@ def split_height(d):
 
 
 def working_design(d):
+    if metal_pin(d):
+        # A horizontal print needs material above the peaked bore, even for
+        # designs saved with the small filament rollers or the legacy mount.
+        diameter=max(d.hinge_diameter,math.ceil((pin_bore(d)*math.sqrt(2)+1.6)*10)/10)
+        d=replace(d,hinge_diameter=diameter,hinge_mount='offset',
+                  hinge_outset=diameter+d.hinge_relief_gap+d.hinge_fit_extra+.15)
     if d.lid_style=='hinged' and d.hinge_style=='cone':
         if d.seal and d.closure=='latch' and d.base_style=='plain':
             raise ValueError('Für die Dichtung das randnahe Schnappscharnier oder ein Stiftscharnier wählen.')

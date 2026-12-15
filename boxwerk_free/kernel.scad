@@ -382,8 +382,11 @@ module filament_entry_elbow() {
             entry_section(hinge_bore_d+.55);
     }
 }
+// Cut past both outer faces in one pass so there is no obstruction
+// between separate bearings or in the approach from either side.
+pin_cut_length = hinge_pin=="metal" ? width+2*(wall+rib_depth+hinge_diameter+2) : hinge_span+2;
 module filament_body_channel() {
-    translate([0,axis_y,axis_z]) upright_bore(hinge_span+2,hinge_bore_d);
+    translate([0,axis_y,axis_z]) upright_bore(pin_cut_length,hinge_bore_d);
 }
 module body_core() {
   difference() {
@@ -524,7 +527,7 @@ module lid_without_magnets() {
       }
       if(cone_snap) cone_seats();
       else if(filament_hinge) filament_lid_channel();
-      else if(new_pin) translate([0,-axis_y,pin_lid_axis]) upright_bore(hinge_span+2,hinge_bore_d);
+      else if(new_pin) translate([0,-axis_y,pin_lid_axis]) upright_bore(pin_cut_length,hinge_bore_d);
       if(new_pin && !cone_snap && hinge_end_bevel>0) pin_entry_bevels(true);
     }
 }
