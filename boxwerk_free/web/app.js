@@ -891,11 +891,11 @@ async function initialise(){
  }
  if('pip_outset' in defaults){
   const sealName='TPU-Dichtung · Print-in-Place';
-  if('seal' in defaults)projectButton('templates',sealName,()=>openProject(sealName,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',closure:'latch',seal:true,lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
+  if('seal' in defaults)projectButton('templates',sealName,()=>openProject(sealName,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',closure:'latch',seal:true,ribs:true,lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
   const name='Print-in-Place';
   const closedName='Print-in-Place · umlaufender Rand';
-  projectButton('templates',closedName,()=>openProject(closedName,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',hinge_closed_rim:true,hinge_closed_position:'joined',lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
-  projectButton('templates',name,()=>openProject(name,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',hinge_closed_rim:false,lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
+  projectButton('templates',closedName,()=>openProject(closedName,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',hinge_closed_rim:true,hinge_closed_position:'joined',ribs:true,lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
+  projectButton('templates',name,()=>openProject(name,{...defaults,width:70,depth:50,height:30,lid_height:30,hinge_style:'pip',hinge_closed_rim:false,ribs:true,lid_ribs:true,hinge_end_bevel:.2,edge_bevel:1.2,partition_mode:'off'}));
  }else form.elements.hinge_style.querySelector('[value="pip"]')?.remove();
  setupGallery();guidance(form);
  fill(defaults);
@@ -1069,7 +1069,7 @@ for(const [name,preset] of Object.entries({
  'Langlöcher · abgerundet · offenes Gitter':{finish:'lattice',lattice:'slots',cell_pitch:12,strut:.3,cell_quality:9,width:70,depth:50,height:35,wall:3,corner:6,lid_style:'open',ribs:false,lining:0,overlay:false,wrap_corners:true,edge_bevel:1,partition_mode:'off'},
  'Wabenbox':{finish:'lattice',width:70,depth:50,height:30,lid_style:'open',ribs:false,edge_bevel:1},
  'Einfache Box':{lid_style:'open',ribs:false},
- 'Rugged Box':{hinge_closed_rim:true,lid_ribs:true,edge_bevel:1.2},
+ 'Rugged Box':{hinge_closed_rim:true,ribs:true,lid_ribs:true,edge_bevel:1.2},
  'Griff · innen einklipsen':{handle:true,carry_attachment:'snap',carry_position:'inside',carry_span_mode:'spacing',carry_mount_spacing:78,carry_section:7,width:136,height:60,closure:'latch',partition_mode:'off'},
  'Griff · außen einklipsen':{handle:true,carry_attachment:'snap',carry_position:'outside',carry_span_mode:'spacing',carry_mount_spacing:78,carry_section:7,width:136,height:60,closure:'latch',partition_mode:'off'},
  'Griff · verschrauben':{handle:true,carry_attachment:'screw',carry_position:'outside',carry_span_mode:'spacing',carry_mount_spacing:78,carry_section:7,width:136,height:60,closure:'latch',partition_mode:'off'},
