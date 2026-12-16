@@ -4,7 +4,7 @@ from math import atan2, degrees, radians, tan, sin, cos, pi
 
 
 def section(d):
-    if d.split_mode=='level' or d.lid_style not in ('loose','hinged'):
+    if d.split_mode=='level' or d.lid_style not in ('loose','hinged','open'):
         return None
     front=d.depth*d.front_land
     rear=d.depth*d.rear_land
@@ -51,7 +51,7 @@ def section(d):
     points.append([d.depth/2+d.wall+20,0])
     return dict(drop=round(fall,7),angle=degrees(a),front_height=tip,rear_lid=d.lid_height,
                 front_lid=d.lid_height+fall,points=[[round(y,7),round(z,7)] for y,z in points],
-                gap=d.rim_joint_gap,wall_end=hi)
+                gap=0 if d.lid_style=='open' else d.rim_joint_gap,wall_end=hi)
 
 
 def rail(d,section,cover,rim):

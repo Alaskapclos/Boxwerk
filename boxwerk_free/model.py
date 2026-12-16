@@ -147,6 +147,7 @@ class Design:
     pin_extra_diameter: float = 0
     filament_bend: float = .6
     filament_direction: float = 45
+    open_split_mode: str = 'level'
     split_mode: str = 'level'
     split_angle: float = 30
     front_drop: float = 35
@@ -357,6 +358,8 @@ def parse(data):
         raise ValueError('Trennwandhöhe in mm oder zwischen 0 und 100 % wählen.')
     if values['time_limit'] not in ('auto','3','5','10','20'):
         raise ValueError('Berechnungsdauer automatisch oder 3, 5, 10 oder 20 Minuten wählen.')
+    if values['open_split_mode'] not in ('level','angle','drop'):
+        raise ValueError('Ungültige Form der Vorderkante.')
     if values['split_mode'] not in ('level','angle','drop') or type(values['split_dividers']) is not bool:
         raise ValueError('Ungültige Deckelform.')
     if type(values['finger']) is not bool or values['finger_anchor'] not in ('roof','lip'):
@@ -1246,7 +1249,11 @@ def working_design(d):
         if d.base_style=='gridfinity':
             d=replace(d,split_mode='level')
         d=split_height(d)
-    if d.base_style!='plain' or d.lid_style not in ('hinged','loose'):
+    if d.base_style=='plain' and d.lid_style=='open':
+        # Keep inactive lid settings in the saved design only.
+        d=replace(d,split_mode=d.open_split_mode,closure='none',guide=False,seal=False,
+                  split_dividers=False)
+    elif d.base_style!='plain' or d.lid_style not in ('hinged','loose'):
         d=replace(d,split_mode='level')
     elif d.height_mode!='total' and d.split_mode!='level' and not is_pip(d):
         rear=d.rear_offset
@@ -1413,7 +1420,7 @@ def design_summary(d):
         size['joint']=e.rim_joint_gap
     if d.height_mode=='total':
         size.update(total= envelope(d),roof=e.lid_thickness,rear_lid=e.lid_height,
-                    joint=e.rim_joint_gap if e.lid_style=='hinged' or e.split_mode!='level' else 0)
+                    joint=e.rim_joint_gap if e.lid_style!='open' and (e.lid_style=='hinged' or e.split_mode!='level') else 0)
     g=grid_geometry(e) if d.base_style=='gridfinity' else None
     if g:
         g.update(overall_height=round(g['grid_body_height']+(e.grid_stack_height if d.grid_stack else 0),8),
