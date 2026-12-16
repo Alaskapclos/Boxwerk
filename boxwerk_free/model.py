@@ -180,7 +180,7 @@ class Design:
     rib_depth: float = 2
     rib_width: float = 4
     rib_spacing: float = 24
-    ribs: bool = True
+    ribs: bool = False
     lid_ribs: bool = False
     handle: bool = False
     carry_attachment: str = "snap"
