@@ -150,13 +150,14 @@
 <label>Fase der Mulde (mm)<input name="finger_bevel" type="number" min="0" max="10" step=".05" required></label>
 </div>
 </details>
-<details class="group" id="shapeGroup"><summary>Deckelform</summary>
+<details class="group" id="shapeGroup"><summary><span id="shapeHeading">Deckelform</span></summary>
+<label>Vorderkante der offenen Box<select name="open_split_mode"><option value="level">Gerade</option><option value="angle">Vorne abgesenkt · über Winkel</option><option value="drop">Vorne abgesenkt · über Millimeter</option></select></label>
 <label>Teilung zwischen Box und Deckel<select name="split_mode"><option value="level">Gerade</option><option value="angle">Vorne abgesenkt · über Winkel</option><option value="drop">Vorne abgesenkt · über Millimeter</option></select></label>
 <p class="note" id="shapeHelp">Wähle unter „Deckel“ einen hohen Klappdeckel oder einen hohen abnehmbaren Deckel. Die Oberseite bleibt eben. Vorne reicht der Deckel weiter nach unten.</p>
 <svg id="shapePreview" width="100%" height="118" role="img" aria-label="Seitenansicht mit Vorderseite links und Scharnierseite rechts" hidden></svg>
 <p id="shapeInfo" role="status" class="note"></p>
 <div class="fields" id="shapeFields">
-<label>Deckelwinkel (°)<input name="split_angle" type="number" min="0" max="90" step=".1" required></label>
+<label><span id="slopeLabel">Deckelwinkel (°)</span><input name="split_angle" type="number" min="0" max="90" step=".1" required></label>
 <label>Absenkung vorne (mm)<input name="front_drop" type="number" min="0" max="300" step=".1" required></label>
 <label><span id="offsetLabel">Höhenversatz am Scharnier (mm)</span><input name="rear_offset" type="number" min="0" max="80" step=".1" required></label>
 <label>Einzug vorne (Anteil)<input name="front_land" type="number" min="0" max="1" step=".01" required></label>

@@ -48,12 +48,16 @@ export function syncControls(design,form,$,busy,valid){
  for(const n of ['grid_magnet_diameter','grid_magnet_height','grid_magnet_clearance','grid_magnet_layers','grid_magnet_layout','grid_pry'])form.elements.namedItem(n).disabled=!grid||!design.grid_magnets;
  for(const n of ['lip_depth','lid_clearance'])form.elements.namedItem(n).disabled=!flat;
  const pip=hinged&&design.hinge_style==='pip';
- const shape='split_mode' in design, sloped=shape&&!grid&&high&&design.split_mode!=='level';
+ const shape='split_mode' in design, open=style==='open'&&!grid;
+ const mode=open?design.open_split_mode:design.split_mode;
+ const sloped=shape&&!grid&&(high||open)&&mode!=='level';
+ enable('open_split_mode',open&&'open_split_mode' in design);
  enable('split_mode',shape&&high&&!grid);
- enable('front_land rear_land front_curve rear_curve split_dividers',sloped);
- enable('rear_offset',(sloped||total&&high)&&!pip);
- enable('split_angle',sloped&&design.split_mode==='angle');
- enable('front_drop',sloped&&design.split_mode==='drop');
+ enable('front_land rear_land front_curve rear_curve',sloped);
+ enable('split_dividers',sloped&&high);
+ enable('rear_offset',high&&(sloped||total)&&!pip);
+ enable('split_angle',sloped&&mode==='angle');
+ enable('front_drop',sloped&&mode==='drop');
  $('offsetLabel').textContent=hinged?'Höhenversatz am Scharnier (mm)':'Deckel-Innenhöhe hinten (mm)';
  form.elements.namedItem('lid_height').disabled=total||!high||pip||sloped;
  for(const name of ['pip_outset','pip_separation','pip_nozzle','pip_layer'])
@@ -172,7 +176,7 @@ export function syncControls(design,form,$,busy,valid){
  $('rimPreset').disabled=busy||!rim;
  form.elements.namedItem('rim_height').disabled=!rim||design.rim_height_mode!=='fixed';
  form.elements.namedItem('rim_height_factor').disabled=!rim||design.rim_height_mode!=='factor';
- form.elements.namedItem('rim_joint_gap').disabled=!total&&!sloped&&(!(rim||design.height_mode==='rugged')||!hinged);
+ form.elements.namedItem('rim_joint_gap').disabled=open||!total&&!sloped&&(!(rim||design.height_mode==='rugged')||!hinged);
  if('height_mode' in design){
   enable('total_height',total&&!grid);
   enable('build_nozzle build_layer',total);

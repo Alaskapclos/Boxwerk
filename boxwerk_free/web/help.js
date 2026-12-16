@@ -23,6 +23,7 @@ export function guidance(form){
   metal_clearance:'Bei 3 mm Stiftdurchmesser und 0,3 mm Spiel entsteht eine Bohrung mit 3,3 mm Nenndurchmesser.',
   hinge_diameter:'Der Außendurchmesser muss neben dem Stiftkanal noch Material für die Rollenwand lassen.',
   hinge_end_bevel:'Die Fase erleichtert das Einführen des Stifts. Bei zu großen Fasen wird das Rollenende zu dünn.',
+  open_split_mode:'Die Box bleibt hinten hoch. Wähle die Absenkung vorne in Millimetern oder über den Winkel der Schräge.',
   split_mode:'Mit einer abgesenkten Vorderkante kommst du leichter an den Inhalt. Der Deckel reicht vorne entsprechend weiter herunter.',
   closure:'Der Schnapprand hält über die Passung am Rand. Magnete brauchen passende Taschen, Riegel brauchen Platz vor der Box.',
   finish:'Relief verändert die Oberfläche. Gitter können die Wand durchbrechen, wenn der Innenwandanteil null ist.',

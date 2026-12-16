@@ -84,8 +84,43 @@ export function viewer(element,live=false){
    }
    return points;
   }
+  // Subdivide the sketch along the same Y stations as the STL cutter.
+  // Lower the top of each strip, leaving short partitions and the floor intact.
+  function slopingSketch(geo,depth,profile){
+   const src=geo.attributes.position,vertices=[];
+   function half(poly,y,side){
+    const out=[];
+    poly.forEach((v,i)=>{
+     const u=poly[(i+poly.length-1)%poly.length];
+     const a=side*(u.y-y),b=side*(v.y-y);
+     if(a*b<0)out.push(u.clone().lerp(v,a/(a-b)));
+     if(b>=0)out.push(v);
+    });
+    return out;
+   }
+   for(let i=0;i<src.count;i+=3){
+    const tri=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(src,i+j));
+    const lo=Math.min(...tri.map(v=>v.y)),hi=Math.max(...tri.map(v=>v.y));
+    for(let k=1;k<profile.length;k++){
+     const [a,da]=profile[k-1],[b,db]=profile[k];
+     if(b<=lo||a>hi||b<=a)continue;
+     const poly=half(half(tri,a,1),b,-1);
+     if(poly.length<3)continue;
+     const scaled=poly.map(v=>[v.x,v.y,v.z*Math.min(1,(h-da+(da-db)*(v.y-a)/(b-a))/depth)]);
+     for(let j=2;j<scaled.length;j++)vertices.push(...scaled[0],...scaled[j-1],...scaled[j]);
+    }
+   }
+   const result=new THREE.BufferGeometry();
+   result.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+   result.computeVertexNormals();
+   geo.dispose();
+   return result;
+  }
   function extrude(shape,z,depth,color=palette.body){
-   mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),color).position.z=z;
+   let geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+   const profile=layout.size.slope?.points;
+   if(z===f&&profile&&layout.design.lid_style==='open')geo=slopingSketch(geo,depth,profile);
+   mesh(geo,color).position.z=z;
   }
   const shell=new THREE.Shape(contour(w+2*t,d+2*t,layout.size.outer_corner));
   const inside=contour(w,d,layout.size.corner);

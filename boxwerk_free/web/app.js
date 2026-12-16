@@ -87,7 +87,8 @@ function textureSnapshot(data){
  if(!design.divider_radius)delete design.divider_radius;
  if(!design.finger)for(const key of Object.keys(design))if(key==='finger'||key.startsWith('finger_'))delete design[key];
  if(design.tab_mode==='auto')for(const k of ['tab_mode','tab_anchor','tab_margin','tab_fraction','tab_reach','tab_gauge','tab_angle','tab_bevel'])delete design[k];
- if(design.split_mode==='level')for(const k of ['split_mode','split_angle','front_drop','rear_offset','front_land','rear_land','front_curve','rear_curve','split_dividers'])delete design[k];
+ if(design.open_split_mode==='level')delete design.open_split_mode;
+ if(design.split_mode==='level'&&!design.open_split_mode)for(const k of ['split_mode','split_angle','front_drop','rear_offset','front_land','rear_land','front_curve','rear_curve','split_dividers'])delete design[k];
  if(!design.match_lid||design.finish==='smooth'||!['loose','hinged'].includes(design.lid_style)||design.base_style==='gridfinity')delete design.match_lid;
  if(!design.wrap_corners)delete design.wrap_corners;
  // Keep previous BumpMesh exports attached to the original relief.
@@ -418,7 +419,7 @@ const related={
   };
 // View preference only. The entire design remains active in either mode.
 const essentials=new Set(`base_style measure_from width depth height total_height wall grid_x grid_y grid_z grid_stack grid_magnets
- partition_mode partition_columns partition_rows lid_style lid_height split_mode split_angle front_drop finger tab_mode
+ partition_mode partition_columns partition_rows lid_style lid_height split_mode open_split_mode split_angle front_drop finger tab_mode
  closure magnet_type latch_amount hinge_style hinge_pin metal_count metal_length metal_diameter metal_clearance ribs lid_ribs handle finish match_lid wrap_corners lattice cell_pitch
  strut lining motif period relief grain_pitch`.split(/\s+/));
 let expert=false;
@@ -480,7 +481,7 @@ $('useTab').onclick=()=>opening('tab');
 $('useNeither').onclick=()=>opening('off');
 $('toShape').onclick=()=>{
  $('search').value='';filter();$('shapeGroup').open=true;
- form.elements.namedItem('split_mode').focus();
+ form.elements.namedItem(design.lid_style==='open'?'open_split_mode':'split_mode').focus();
 };
 // Keep focus in the edited input until the fix is applied. A blur first
 // would trigger change and hide the button between pointerdown and click.
@@ -510,7 +511,7 @@ function problem(message,field){
   else if(roller)form.elements.hinge_diameter.value=String(roller);
   update();
  };
- const keys=[[/^Riegelfeder/,message.includes('Platz')?'latch_width':'latch_flexure_thickness'],[/^Riegeldüse/,'latch_nozzle'],[/^Magnetfase/,'magnet_chamfer'],[/^Magnet/,'magnet_type'],[/^Fingerfreiraum/,'extra_finger_clearance'],[/^Riegelspiel/,'latch_tolerance'],[/^Riegelgelenkspiel/,'latch_joint_tolerance'],[/^Riegelfase/,'latch_chamfer'],[/^Riegellänge/,'latch_length'],[/^Riegelstärke/,'latch_thickness'],[/^Riegeleinzug/,'latch_inset'],[/^Riegelrestwand/,'latch_back_wall'],[/^Riegelabstand/,'latch_gap'],[/^Riegel/,design.latch_amount>1?'latch_amount':'latch_width'],[/Führungsrand/,message.includes('höhe')?'guide_height':'guide_offset'],[/Außenradius|Innenradius/,design.radius_mode==='outside'||(design.radius_mode==='manual'&&message.startsWith('Außenradius')&&design.base_style!=='gridfinity')?'outer_corner':'corner'],[/Modellauflösung/,'resolution'],[/Trennwandfase/,'divider_bevel'],[/Trennwandradius/,'divider_radius'],[/Fingermulde: Tiefe/,'finger_depth'],[/Fingermulde: Höhe/,'finger_height'],[/Fingermulde: Fase/,'finger_bevel'],[/Fingermulde: Breite/,'finger_fraction'],[/Fingermulde/,'finger_margin'],[/Öffnungslasche: Abstand/,'tab_margin'],[/Öffnungslasche: Der Ansatz/,'tab_angle'],[/Öffnungslasche/,'tab_bevel'],[/Deckelform/,'split_mode'],[/Feste Rollen unterbrechen/,'hinge_mount'],[/Nuttiefe/,'seal_height'],[/Dichtungsnut/,'wall'],[/TPU-Dichtung/,'seal_slot'],[/Trennwand|Trennwände/,design.divider_mode==='percent'?'divider_percent':'divider_height'],[/Rollendurchmesser|Druckdach/,'hinge_diameter'],[/Rollenfase/,'hinge_end_bevel'],[/Profilhöhe|Zunge|Deckelfuge/,'rim_hold'],[/Passungsspiel/,'rim_clearance'],[/Griffbohrung/,'carry_bore'],[/Griffarm/,'carry_snap_arm'],[/Griffpin zu groß/,'carry_pin_diameter'],[/Griffpin zu kurz/,'carry_pin_length'],[/Griff/,design.carry_span_mode==='spacing'?'carry_mount_spacing':'handle_width'],[/Trennwand|Trennwände/,'divider_height'],[/Innenradius/,'corner'],[/Außenfase/,'edge_bevel'],[/Wandstärke/,'wall'],[/Breite|Klappdeckel/,'width']];
+ const keys=[[/^Riegelfeder/,message.includes('Platz')?'latch_width':'latch_flexure_thickness'],[/^Riegeldüse/,'latch_nozzle'],[/^Magnetfase/,'magnet_chamfer'],[/^Magnet/,'magnet_type'],[/^Fingerfreiraum/,'extra_finger_clearance'],[/^Riegelspiel/,'latch_tolerance'],[/^Riegelgelenkspiel/,'latch_joint_tolerance'],[/^Riegelfase/,'latch_chamfer'],[/^Riegellänge/,'latch_length'],[/^Riegelstärke/,'latch_thickness'],[/^Riegeleinzug/,'latch_inset'],[/^Riegelrestwand/,'latch_back_wall'],[/^Riegelabstand/,'latch_gap'],[/^Riegel/,design.latch_amount>1?'latch_amount':'latch_width'],[/Führungsrand/,message.includes('höhe')?'guide_height':'guide_offset'],[/Außenradius|Innenradius/,design.radius_mode==='outside'||(design.radius_mode==='manual'&&message.startsWith('Außenradius')&&design.base_style!=='gridfinity')?'outer_corner':'corner'],[/Modellauflösung/,'resolution'],[/Trennwandfase/,'divider_bevel'],[/Trennwandradius/,'divider_radius'],[/Fingermulde: Tiefe/,'finger_depth'],[/Fingermulde: Höhe/,'finger_height'],[/Fingermulde: Fase/,'finger_bevel'],[/Fingermulde: Breite/,'finger_fraction'],[/Fingermulde/,'finger_margin'],[/Öffnungslasche: Abstand/,'tab_margin'],[/Öffnungslasche: Der Ansatz/,'tab_angle'],[/Öffnungslasche/,'tab_bevel'],[/Deckelform/,design.lid_style==='open'?'open_split_mode':'split_mode'],[/Feste Rollen unterbrechen/,'hinge_mount'],[/Nuttiefe/,'seal_height'],[/Dichtungsnut/,'wall'],[/TPU-Dichtung/,'seal_slot'],[/Trennwand|Trennwände/,design.divider_mode==='percent'?'divider_percent':'divider_height'],[/Rollendurchmesser|Druckdach/,'hinge_diameter'],[/Rollenfase/,'hinge_end_bevel'],[/Profilhöhe|Zunge|Deckelfuge/,'rim_hold'],[/Passungsspiel/,'rim_clearance'],[/Griffbohrung/,'carry_bore'],[/Griffarm/,'carry_snap_arm'],[/Griffpin zu groß/,'carry_pin_diameter'],[/Griffpin zu kurz/,'carry_pin_length'],[/Griff/,design.carry_span_mode==='spacing'?'carry_mount_spacing':'handle_width'],[/Trennwand|Trennwände/,'divider_height'],[/Innenradius/,'corner'],[/Außenfase/,'edge_bevel'],[/Wandstärke/,'wall'],[/Breite|Klappdeckel/,'width']];
  field??=form.elements.namedItem(keys.find(([pattern])=>pattern.test(message))?.[1]||'');
  if(field&&!field.disabled){
   const label=field.closest('label');label.classList.add('problem');
@@ -553,7 +554,12 @@ function controls(){
   $('resolutionInfo').textContent=(n/4)+' Segmente pro 90°-Ecke. '+(n<64?'Bohrungen und Gelenke behalten mindestens 64 Segmente.':'Box und Deckel werden gemeinsam angepasst.');
  }
  if(valid&&layout)showFrontDimensions(layout.size);
- $('toShape').hidden=form.elements.namedItem('split_mode').disabled;
+ const openBox=!form.elements.namedItem('open_split_mode').disabled;
+ $('toShape').hidden=!openBox&&form.elements.namedItem('split_mode').disabled;
+ $('toShape').textContent=openBox?'Vorderkante absenken':'Deckelform einstellen';
+ $('shapeHeading').textContent=openBox?'Boxform · Vorderkante':'Deckelform';
+ $('slopeLabel').textContent=openBox?'Neigungswinkel (°)':'Deckelwinkel (°)';
+ $('shapeHelp').textContent=openBox?'Hinten bleibt die Box so hoch wie eingestellt. Vorne wird sie niedriger. Hohe Trennwände folgen der Oberkante.':'Die Oberseite bleibt eben. Vorne reicht der Deckel weiter nach unten.';
  const gap=form.elements.namedItem('rim_joint_gap').closest('.settingRow');
  const target=$(!form.elements.namedItem('front_land').disabled?'shapeFields':'rimFields');
  if(gap.parentElement!==target)target.append(gap);
@@ -681,12 +687,14 @@ function drawPlan(data){
   'Taschentiefe '+fmt(size.latch_sink)+' mm · Restwand '+fmt(size.latch_skin)+' mm · innen '+fmt(size.latch_pad)+' mm zusätzlicher Platzbedarf.':'';
  const shape=size.slope;
  if(shape){
-  $('shapeInfo').textContent='Vorne links · hinten rechts. '+fmt(shape.angle)+'° ergeben '+fmt(shape.drop)+' mm Absenkung. Unterteil vorne innen '+fmt(shape.front_height)+' mm. Deckel innen vorne '+fmt(shape.front_lid)+' mm und hinten '+fmt(shape.rear_lid)+' mm. Fuge '+fmt(shape.gap)+' mm.';
-  const svg=$('shapePreview'), depth=size.shell_depth, roof=shape.rear_lid+(size.roof??design.lid_thickness);
+  const open=data.design.lid_style==='open';
+  $('shapeInfo').textContent=open?'Innenhöhe vorne links '+fmt(shape.front_height)+' mm · hinten rechts '+fmt(size.height)+' mm. Absenkung '+fmt(shape.drop)+' mm bei '+fmt(shape.angle)+'°.':'Vorne links · hinten rechts. '+fmt(shape.angle)+'° ergeben '+fmt(shape.drop)+' mm Absenkung. Unterteil vorne innen '+fmt(shape.front_height)+' mm. Deckel innen vorne '+fmt(shape.front_lid)+' mm und hinten '+fmt(shape.rear_lid)+' mm. Fuge '+fmt(shape.gap)+' mm.';
+  const svg=$('shapePreview'), depth=size.shell_depth, roof=open?0:shape.rear_lid+(size.roof??design.lid_thickness);
   svg.removeAttribute('hidden');svg.replaceChildren();
   svg.setAttribute('viewBox',[0,0,depth,roof+size.floor+size.height+shape.gap].join(' '));
   const line=shape.points.map(([y,z])=>[Math.max(0,Math.min(depth,y+depth/2)),z+roof]);
   for(const [top,fill] of [[true,'#b3d4bc'],[false,'#337568']]){
+   if(top&&open)continue;
    const poly=document.createElementNS(ns,'polygon'),end=top?0:roof+size.floor+size.height+shape.gap;
    poly.setAttribute('points',[[0,end],...line.map(([x,z])=>[x,z+(top?0:shape.gap)]),[depth,end]].join(' '));
    poly.setAttribute('fill',fill);svg.append(poly);

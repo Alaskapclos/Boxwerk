@@ -42,7 +42,7 @@ export function local(action,payload={},signal=null){
  };
  return new Promise((resolve,reject)=>{
   // The worker outlives its first request. Keep export flags with each job.
-  const align=(payload.closure==="magnets" || payload.latch_inset>0 || payload.guide || (payload.split_mode && payload.split_mode!=='level') || payload.divider_bevel>0 || (payload.resolution??64)!==64 || (payload.radius_mode??'inside')!=='inside') && ['body','lid','pip'].includes(action);
+  const align=(payload.closure==="magnets" || payload.latch_inset>0 || payload.guide || (payload.split_mode && payload.split_mode!=='level') || (payload.lid_style==='open' && payload.open_split_mode && payload.open_split_mode!=='level') || payload.divider_bevel>0 || (payload.resolution??64)!==64 || (payload.radius_mode??'inside')!=='inside') && ['body','lid','pip'].includes(action);
   pending.set(id,{resolve,reject,align:align&&payload.closure==='magnets'?'rails':align});
   if(signal?.aborted){abort();return}
   signal?.addEventListener('abort',abort,{once:true});
