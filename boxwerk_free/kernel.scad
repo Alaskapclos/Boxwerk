@@ -183,9 +183,26 @@ module lid_rib_space(active,projection) {
                 cube([width+2*(wall+rib_depth+1),depth+2*(wall+rib_depth+1),rear_lid_limit()]);
         }
 }
+// Rib-local X runs along the wall. Positive Y points out of the box.
+module rib_solid(projection,h,half_pitch) {
+    w=rib_width/2;
+    f=min(rib_foot,w,projection,max(0,half_pitch-w-.02));
+    if(rib_transition=="straight" || f<.001)
+        translate([-w,-eps,0]) cube([2*w,projection+eps,h]);
+    else {
+        n=rib_transition=="round"?max(8,ceil(resolution/4)):1;
+        flank=[for(i=[0:n]) let(a=90*i/n)
+            [w+f*(1-sin(a)),f*(1-cos(a))]];
+        linear_extrude(h) polygon(concat(
+            [[-w-f,-eps],[w+f,-eps]],flank,
+            f<projection?[[w,projection],[-w,projection]]:[],
+            [for(i=[n:-1:0]) [-flank[i][0],flank[i][1]]]));
+    }
+}
 module shell_ribs(total,is_lid=false) {
     ow=width+2*wall;od=depth+2*wall;rr=shell_radius;
     sx=ow/2-rr-rib_width;sy=od/2-rr-rib_width;
+    foot=rib_transition=="straight"?0:min(rib_foot,rib_width/2,rib_depth);
     for(side=[-1,1]) {
         if(sx>0) let(n=max(1,floor(2*sx/rib_spacing)))
             for(i=[0:n]) let(x=-sx+2*sx*i/n,
@@ -193,20 +210,20 @@ module shell_ribs(total,is_lid=false) {
                 projection=sealed_snap && rear ? min(rib_depth,axis_offset-.2) : pip_active && rear ? min(rib_depth,max(0,pip_axis-max(.15,pip_separation/2))) : hinge_closed_rim && hinge_closed_position=="joined" && rear
                     ? min(rib_depth,max(0,axis_y-depth/2-wall-.15)) : rib_depth)
                 // Keep the lid opening tab or latch keeper accessible.
-                if(!(is_lid && side>0 && ((closure=="latch" ? min([for(cx=catch_centres) abs(x-cx)])<max(16,catch_width/2+4)+rib_width/2 : closure!="none" && abs(x)<16+rib_width/2) ||
-                    (pocket_active && abs(x)<pocket_width/2+finger_bevel+rib_width/2+.5))))
+                if(!(is_lid && side>0 && ((closure=="latch" ? min([for(cx=catch_centres) abs(x-cx)])<max(16,catch_width/2+4)+rib_width/2+foot : closure!="none" && abs(x)<16+rib_width/2+foot) ||
+                    (pocket_active && abs(x)<pocket_width/2+finger_bevel+rib_width/2+foot+.5))))
                     lid_rib_space(is_lid && rear && lid_style=="hinged",projection)
-                    translate([x-rib_width/2,side*od/2-(side<0?projection:eps),0])
-                        cube([rib_width,projection+eps,
+                    translate([x,side*od/2,0]) scale([1,side,1])
+                        rib_solid(projection,
                             !is_lid && !rear && high_lid && closure=="latch" && latch_inset>0 &&
-                            min([for(cx=catch_centres) abs(x-cx)])<catch_width/2+catch_gap+catch_ear+.45+rib_width/2
-                            ? catch_axis_z-9.75 : sealed_snap && rear ? total-8 : pip_active && rear ? total-pip_axis-2*pin_radius-1 : new_pin && side==(is_lid?-1:1) ? max(.8,total-2*pin_radius-rib_depth-2) : total]);
+                            min([for(cx=catch_centres) abs(x-cx)])<catch_width/2+catch_gap+catch_ear+.45+rib_width/2+foot
+                            ? catch_axis_z-9.75 : sealed_snap && rear ? total-8 : pip_active && rear ? total-pip_axis-2*pin_radius-1 : new_pin && side==(is_lid?-1:1) ? max(.8,total-2*pin_radius-rib_depth-2) : total,sx/n);
         if(sy>0) let(n=max(1,floor(2*sy/rib_spacing)))
             for(i=[0:n]) let(y=-sy+2*sy*i/n,
-                joint_zone=new_pin && (is_lid?-y:y)+rib_width/2>axis_y-pin_radius-1)
+                joint_zone=new_pin && (is_lid?-y:y)+rib_width/2+foot>axis_y-pin_radius-1)
                 lid_rib_space(is_lid && joint_zone,rib_depth)
-                translate([side*ow/2-(side<0?rib_depth:eps),y-rib_width/2,0])
-                    cube([rib_depth+eps,rib_width,joint_zone ? max(.8,total-2*pin_radius-rib_depth-2) : total]);
+                translate([side*ow/2,y,0]) rotate([0,0,-side*90])
+                    rib_solid(rib_depth,joint_zone ? max(.8,total-2*pin_radius-rib_depth-2) : total,sy/n);
     }
 }
 module body_shell() {

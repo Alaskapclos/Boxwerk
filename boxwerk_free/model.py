@@ -177,6 +177,8 @@ class Design:
     lid_thickness: float = 3
     lip_depth: float = 4
     lid_clearance: float = .3
+    rib_transition: str = 'straight'
+    rib_foot: float = 1
     rib_depth: float = 2
     rib_width: float = 4
     rib_spacing: float = 24
@@ -243,7 +245,7 @@ RANGES = {
     'divider_bevel': (0, 10), 'divider_radius': (0, 40), 'divider': (.8, 10), 'divider_height': (1, 300),
     'lid_height': (5, 80), 'lid_thickness': (.8, 10), 'lip_depth': (1, 15),
     'lid_clearance': (.1, 1), 'rib_depth': (.5, 6),
-    'rib_width': (2, 12), 'rib_spacing': (10, 80),
+    'rib_foot': (.1, 6), 'rib_width': (2, 12), 'rib_spacing': (10, 80),
     'rim_hold': (.1, .35),
     'rim_height': (.6, 20), 'rim_height_factor': (1, 60),
     'latch_inset': (0,10), 'latch_back_wall': (.8,4),
@@ -291,7 +293,7 @@ def parse(data):
         v = values[name]
         if type(v) not in (int, float) or not math.isfinite(v) or not low <= v <= high:
             unit = ' %' if name=='seal_squeeze' else '°' if name in ('filament_direction','hinge_relief_angle') else '' if name in ('pip_outset','filament_bend','rim_height_factor','grid_x','grid_y','grid_z','grid_magnet_layers') else ' mm'
-            label = {'metal_diameter':'Metallstift','metal_clearance':'Bohrungsspiel','metal_length':'Scharnierbreite','carry_clearance':'Griffseitenspiel','carry_section':'Griffquerschnitt','carry_snap_arm':'Griffarm','carry_bore':'Griffbohrung','carry_pin_diameter':'Griffpindurchmesser','carry_mount_spacing':'Grifflagerabstand','carry_pin_length':'Griffpinlänge','carry_snap_clearance':'Griffpinspiel','carry_snap_engagement':'Griffpineingriff','latch_flexure_thickness':'Riegelfeder','latch_nozzle':'Riegeldüse','extra_finger_clearance':'Fingerfreiraum am Riegel','latch_tolerance':'Riegelspiel','latch_joint_tolerance':'Riegelgelenkspiel','latch_chamfer':'Riegelfase','latch_length':'Riegellänge','latch_thickness':'Riegelstärke','latch_inset':'Riegeleinzug','latch_back_wall':'Riegelrestwand','latch_gap':'Riegelabstand','latch_width':'Riegelbreite','latch_overlap':'Riegelüberstand','guide_height':'Führungsrandhöhe','guide_play':'Führungsrandspiel','guide_offset':'Führungsrandschräge','divider_bevel':'Trennwandfase','seal_slot':'Nutbreite','seal_height':'Dichtungshöhe','seal_squeeze':'Kompression','seal_play':'Dichtungsspiel','grid_x':'Rasterbreite','grid_y':'Rastertiefe','grid_z':'Höhenraster','grid_magnet_layers':'Bodenschichten unter den Magneten'}.get(name,name)
+            label = {'rib_foot':'Rippenübergang','metal_diameter':'Metallstift','metal_clearance':'Bohrungsspiel','metal_length':'Scharnierbreite','carry_clearance':'Griffseitenspiel','carry_section':'Griffquerschnitt','carry_snap_arm':'Griffarm','carry_bore':'Griffbohrung','carry_pin_diameter':'Griffpindurchmesser','carry_mount_spacing':'Grifflagerabstand','carry_pin_length':'Griffpinlänge','carry_snap_clearance':'Griffpinspiel','carry_snap_engagement':'Griffpineingriff','latch_flexure_thickness':'Riegelfeder','latch_nozzle':'Riegeldüse','extra_finger_clearance':'Fingerfreiraum am Riegel','latch_tolerance':'Riegelspiel','latch_joint_tolerance':'Riegelgelenkspiel','latch_chamfer':'Riegelfase','latch_length':'Riegellänge','latch_thickness':'Riegelstärke','latch_inset':'Riegeleinzug','latch_back_wall':'Riegelrestwand','latch_gap':'Riegelabstand','latch_width':'Riegelbreite','latch_overlap':'Riegelüberstand','guide_height':'Führungsrandhöhe','guide_play':'Führungsrandspiel','guide_offset':'Führungsrandschräge','divider_bevel':'Trennwandfase','seal_slot':'Nutbreite','seal_height':'Dichtungshöhe','seal_squeeze':'Kompression','seal_play':'Dichtungsspiel','grid_x':'Rasterbreite','grid_y':'Rastertiefe','grid_z':'Höhenraster','grid_magnet_layers':'Bodenschichten unter den Magneten'}.get(name,name)
             raise ValueError(f'{label}: erlaubt sind {low} bis {high}{unit}.')
     if (values['carry_attachment'] not in ('snap','screw') or
         values['carry_position'] not in ('inside','outside') or
@@ -304,6 +306,8 @@ def parse(data):
     for switch, label in [('latch_spring','Riegelfeder'),('guide','Führungsrand'),('hinge_compact_clearance','Enge Scharnierausschnitte'),('match_lid','Durchgehendes Muster'),('wrap_corners','Umlaufende Textur'),('turn_pattern','Texturdrehung'),('overlay','Zusatztextur'),('seal','TPU-Dichtung'),('ribs','Rippen'),('lid_ribs','Deckelrippen'),('handle','Griff'),('rim_inverted','Schnapprand umkehren'),('grid_fill','Gridfinity-Bodenfüllung'),('grid_stack','Stapelrand'),('grid_magnets','Basismagnete'),('grid_pry','Entnahmeaussparung')]:
         if type(values[switch]) is not bool:
             raise ValueError(f'{label} muss ein Schalter sein.')
+    if values['rib_transition'] not in ('straight','round','bevel'):
+        raise ValueError('Unbekannter Übergang der Verstärkungsrippen.')
     if values['finish'] not in ('smooth','emboss','lattice') or values['motif'] not in surface.PATTERNS or values['lattice'] not in surface.LATTICES:
         raise ValueError('Unbekannte Oberfläche oder Musterart.')
     for k in ('detail','cell_quality'):
