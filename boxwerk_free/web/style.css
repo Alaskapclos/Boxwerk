@@ -172,3 +172,14 @@ header button:focus-visible{outline:3px solid #ffdb82;outline-offset:2px}
 .infoBox address{font-style:normal;padding:14px;background:#edf5ee;border-radius:10px}
 .infoBox a{color:#145848}
 .infoBox .feedbackLink{display:inline-block;background:#145848;color:white;padding:10px 16px;border-radius:8px;text-decoration:none}
+
+.legalLinks a{color:white;font-weight:600;text-underline-offset:3px}
+.legalLinks a:focus-visible{outline:3px solid #ffdb82;outline-offset:3px}
+footer a,.legalFallback a{color:#145848}
+.legalFallback{max-width:45rem;padding:1rem;margin:0 auto;overflow-wrap:anywhere;line-height:1.6}
+.legalFallback article{scroll-margin:1rem}
+@media (scripting:none){
+ body{display:block;height:auto;overflow:auto}
+ body>main,body>footer,header>:not(strong,.legalLinks),#alphaBadge{display:none!important}
+ .legalFallback{display:block;font-size:16px}
+}

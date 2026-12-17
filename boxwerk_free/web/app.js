@@ -1253,14 +1253,15 @@ $('storeProfile').onclick=()=>{
 try{profiles()}catch{$('profileNote').textContent='Profile nicht verfügbar.'}
 
 
-for(const [trigger,target] of [['alphaBadge','alphaInfo'],['feedback','alphaInfo'],['imprintInfo','imprint'],['privacyInfo','privacyDialog']]){
+for(const [trigger,target] of [['alphaBadge','alphaInfo'],['feedback','alphaInfo']]){
  $(trigger).onclick=()=>{const dialog=$(target);dialog.showModal();dialog.scrollTop=0};
 }
 function showInfoLink(){
- const trigger={'#impressum':'imprintInfo','#datenschutz':'privacyInfo','#feedback':'feedback'}[location.hash];
- if(trigger){
+ if(['#impressum','#datenschutz'].includes(location.hash)){
+  location.replace('./'+location.hash.slice(1)+'.html');
+ }else if(location.hash==='#feedback'){
   document.querySelector('dialog[open]')?.close();
-  $(trigger).click();
+  $('feedback').click();
   window.history.replaceState(null,'',location.pathname);
  }
 }

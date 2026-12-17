@@ -9,8 +9,7 @@
 <button disabled id="new">Neu</button><button id="undo" disabled>↶ Rückgängig</button><button id="redo" disabled>↷ Wiederholen</button>
 <button id="saveDesign" type="button" disabled>Entwurf speichern</button><button id="loadDesign" type="button" disabled>Entwurf laden</button><input id="designFile" type="file" accept=".json,application/json" hidden>
 </div><button id="localChoice">Lokale Ablage einschalten</button>
-<button id="feedback">Feedback</button><button id="imprintInfo">Impressum</button>
-<button id="privacyInfo">Datenschutz</button></header>
+<button id="feedback">Feedback</button><span class="legalLinks"><a href="./impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="./datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></span></header>
 <dialog id="alphaInfo" class="infoBox" aria-labelledby="alphaHeading">
 <form method="dialog"><button aria-label="Schließen">Schließen</button></form>
 <h2 id="alphaHeading">Boxwerk Free · Öffentliche Alpha</h2>
@@ -19,37 +18,37 @@
 <a class="feedbackLink" href="mailto:{{email}}?subject=Boxwerk%20Free%20Alpha%20V31.34%20%E2%80%93%20Feedback">Feedback per E-Mail</a>
 <p>{{email}}</p><p class="note">Der Link öffnet dein E-Mail-Programm. Erst wenn du dort sendest, erhalte ich eine Nachricht. Boxwerk fügt keine Projektdaten oder Anhänge hinzu.</p>
 </dialog>
-<dialog id="imprint" class="infoBox" aria-labelledby="imprintHeading">
-<form method="dialog"><button>Schließen</button></form>
-<h2 id="imprintHeading">Impressum</h2>
+<noscript class="legalFallback">
+<p>Für den Boxgenerator brauchst du JavaScript. Alle rechtlichen Hinweise kannst du hier ohne JavaScript lesen.</p>
+<p><a href="./impressum.html">Impressum</a> · <a href="./datenschutz.html">Datenschutz</a> · <a href="./source.zip">Quellcode und Lizenzhinweise</a></p>
+<article id="impressum"><h1>Impressum</h1>
 <p>Boxwerk Free ist ein kostenloses, privat betriebenes Hobbyprojekt.</p>
-<h3>Anbieter und inhaltlich verantwortlich</h3>
+<h2>Anbieter und inhaltlich verantwortlich</h2>
 <address>{{name}}<br>{{street}}<br>{{town}}<br><a href="mailto:{{email}}">{{email}}</a></address>
 <p><a href="./source.zip">Quellcode und Lizenzhinweise</a> · AGPL-3.0-only</p>
-</dialog>
-<dialog id="privacyDialog" class="infoBox" aria-labelledby="privacyTitle">
-<form method="dialog"><button id="privacyClose">Schließen</button></form>
-<h2 id="privacyTitle">Datenschutz</h2>
+</article>
+<article id="datenschutz"><h1>Datenschutz</h1>
 <p>Stand 15. Dezember 2026</p>
 <p>Boxwerk berechnet deine Modelle im Browser. Entwürfe, Maße, hochgeladene lokale Dateien und Druckmodelle werden dabei nicht an den Boxwerk-Server übertragen. Du brauchst kein Konto.</p>
-<h3>Verantwortlicher</h3>
+<h2>Verantwortlicher</h2>
 <address>{{name}}<br>{{street}}<br>{{town}}<br><a href="mailto:{{email}}">{{email}}</a></address>
-<h3>Verbindung und Hosting</h3>
+<h2>Verbindung und Hosting</h2>
 <p>Zum Ausliefern der Website verarbeitet der Server für die Dauer der Verbindung deine IP-Adresse, den Zeitpunkt, die angeforderten Pfade und technische Angaben deines Browsers. Ohne diese Verbindung kann die Website nicht geladen werden. Die Auswahl von Programmdateien kann Hinweise auf genutzte Funktionen geben.</p>
 <p>Der virtuelle Server läuft bei lima-city, TrafficPlex GmbH, Konsul-Smidt-Str. 90, 28217 Bremen, Deutschland. Für diese Website sind die Zugriffsprotokolle des Webservers ausgeschaltet. Auf Betriebssystem- und Netzebene können insbesondere bei Störungen oder blockierten Verbindungen IP-Adressen und Zeitstempel in Sicherheitsprotokollen anfallen. Die genauen Speicherfristen auf der Infrastruktur des Anbieters sind angefragt und noch offen.</p>
 <p>Die Verarbeitung dient der Bereitstellung des Dienstes, der Fehlerbehebung und der Abwehr von Missbrauch. Grundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Meine berechtigten Interessen sind der zuverlässige und sichere Betrieb des Angebots.</p>
-<h3>Speichern auf deinem Gerät</h3>
+<h2>Speichern auf deinem Gerät</h2>
 <p>Boxwerk setzt keine eigenen Cookies und nutzt keine Reichweitenmessung oder Werbetracker. Die lokale Ablage ist anfangs ausgeschaltet. Der Browser kann selbst einen Verlauf und temporäre Daten führen. „Entwurf speichern“ legt eine Datei auf deinem Gerät ab. Du verwaltest und löschst solche Downloads selbst.</p>
 <p>Wenn du die lokale Ablage erlaubst, kann Boxwerk im Browserprofil Projekte, Druckdateien, Druckprofile und Texturergebnisse lesen und speichern. BumpMesh fragt beim Start gesondert nach und verwendet auch Sitzungsspeicher für Einstellungen und lokale Bearbeitungsstände. Andere Nutzer desselben Browserprofils können gespeicherte Inhalte sehen.</p>
 <p>Du kannst die freiwillige Einwilligung jederzeit für die Zukunft widerrufen. Schalte die lokale Ablage aus und schließe offene BumpMesh-Tabs. Beim Neuladen ist die Freigabe wieder aus. Sitzungsspeicher endet in der Regel mit dem Tab. Dauerhafte Einträge bleiben bis zur Löschung über die Website-Daten des Browsers oder die Projektverwaltung erhalten. Die Rechtmäßigkeit der bisherigen Verarbeitung bleibt unberührt. Grundlage sind § 25 Abs. 1 TDDDG und, soweit personenbezogene Daten betroffen sind, Art. 6 Abs. 1 Buchst. a DSGVO.</p>
-<h3>Kontakt und Feedback</h3>
+<h2>Kontakt und Feedback</h2>
 <p>Wenn du mir freiwillig schreibst, nutze ich deine Absenderadresse, den Inhalt und etwaige Anhänge zur Beantwortung und Fehleranalyse. Grundlage ist mein berechtigtes Interesse, Anfragen zu beantworten und Boxwerk zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lösche Nachrichten, wenn die Bearbeitung abgeschlossen ist und sie zur Klärung nicht mehr benötigt werden, soweit keine Aufbewahrungspflichten entgegenstehen.</p>
 <p>Ich nutze Gmail von Google Ireland Limited, Dublin, Irland. Bei der Übermittlung können auch Daten in den USA verarbeitet werden. Google erläutert die eingesetzten Garantien, insbesondere das EU-US Data Privacy Framework für zertifizierte Empfänger und gegebenenfalls Standardvertragsklauseln, in seinen <a href="https://policies.google.com/privacy/frameworks?hl=de" target="_blank" rel="noopener noreferrer">Hinweisen zur Datenübermittlung</a>. Externe Links öffnen Angebote anderer Betreiber.</p>
-<h3>Deine Rechte</h3>
+<h2>Deine Rechte</h2>
 <p>Du kannst Auskunft, Berichtigung, Löschung und Einschränkung sowie unter den gesetzlichen Voraussetzungen Datenübertragbarkeit verlangen. Es findet keine automatisierte Entscheidung oder Profilbildung statt.</p>
 <p><b>Widerspruch</b> — Wenn die Verarbeitung auf berechtigten Interessen beruht, kannst du ihr aus Gründen deiner besonderen Situation jederzeit widersprechen. Schreibe dafür an <a href="mailto:{{email}}">{{email}}</a>.</p>
 <p>Du kannst dich bei einer Datenschutzaufsicht beschweren, zum Beispiel beim <a href="https://www.lda.bayern.de/de/beschwerde.html" target="_blank" rel="noopener noreferrer">Bayerischen Landesamt für Datenschutzaufsicht</a>.</p>
-</dialog>
+</article>
+</noscript>
 <main><aside><div class="settingHead">
 <div class="settingModes" role="group" aria-label="Umfang der Einstellungen">
 <button type="button" id="simpleMode" aria-pressed="true">Einfach</button>
@@ -430,5 +429,5 @@
 <h2 id="locationTitle">Meine Projekte in diesem Browser</h2>
 <label>Projektname<input id="title" maxlength="60"></label><button id="keep">Version speichern</button><button id="bin">Papierkorb</button>
 <p id="libraryNote" role="status"></p><p id="usage" class="note"></p><div id="saved"></div></div></dialog>
-<footer><span id="offline">Berechnung im Browser · keine automatische Sicherung</span> · Boxwerk Free · eigene Anwendung unter AGPL-3.0-only · 3D-Ansicht: Three.js unter MIT · Berechnung auf diesem Gerät mit OpenSCAD und Pyodide</footer>
+<footer><a href="./impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="./datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <span id="offline">Berechnung im Browser · keine automatische Sicherung</span> · Boxwerk Free · eigene Anwendung unter AGPL-3.0-only · 3D-Ansicht: Three.js unter MIT · Berechnung auf diesem Gerät mit OpenSCAD und Pyodide</footer>
 <script type="module" src="./static/app.js"></script></body></html>
