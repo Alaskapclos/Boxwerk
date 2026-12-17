@@ -40,7 +40,10 @@ export function syncControls(design,form,$,busy,valid){
  $('widthLabel').textContent=outside?'Schalenbreite außen (mm)':'Innenbreite (mm)';
  $('depthLabel').textContent=outside?'Schalentiefe außen (mm)':'Innentiefe (mm)';
  $('shellSize').hidden=grid;
- for(const n of ['rib_depth','rib_width','rib_spacing'])form.elements.namedItem(n).disabled=grid||!design.ribs;
+ const footActive=!grid&&design.ribs&&design.rib_transition!=='straight';
+ enable('rib_foot',footActive);
+ $('ribFootHelp').hidden=!footActive;
+ for(const n of ['rib_depth','rib_width','rib_spacing','rib_transition'])form.elements.namedItem(n).disabled=grid||!design.ribs;
  for(const n of ['grid_x','grid_y','grid_z','grid_fill','grid_stack','grid_magnets','grid_line_width','grid_layer_height'])form.elements.namedItem(n).disabled=!grid;
  form.elements.namedItem('grid_bridge').disabled=!grid||!design.grid_fill;
  form.elements.namedItem('grid_stack_height').disabled=!grid||!design.grid_stack;

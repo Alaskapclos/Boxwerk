@@ -294,6 +294,10 @@
 <details class="group" ><summary>Verstärkungen</summary>
 <label class="check"><input name="ribs" type="checkbox"> Verstärkungsrippen außen</label>
 <label class="check"><input name="lid_ribs" type="checkbox">Rippen auch am hohen Deckel</label><p class="note">Die Außenfase lässt Schale und Rippen in einer gemeinsamen 45°-Schräge auslaufen. Bei 0 mm bleibt die Kante gerade. Am Deckel enden die hinteren Rippen oberhalb des Scharniers. Bleiben nach der Fase weniger als 1,2 mm gerade Rippe, entfallen sie dort.</p>
+<div class="fields">
+<label>Übergang zur Wand<select name="rib_transition"><option value="straight">Rechtwinklig</option><option value="round">Abgerundet</option><option value="bevel">Abgeschrägt · 45°</option></select></label>
+<label>Radius oder Fasenbreite (mm)<input name="rib_foot" type="number" min=".1" max="6" step=".1" required></label>
+</div><p class="note" id="ribFootHelp" hidden>Der Übergang verbreitert den Rippenfuß auf beiden Seiten. Bei wenig Platz wird er auf die Rippentiefe, die halbe Rippenbreite oder den freien Abstand begrenzt.</p>
 <details><summary>Rippenmaße</summary><div class="fields">
 <label>Rippentiefe (mm)<input name="rib_depth" type="number" min=".5" max="6" step=".1" required></label>
 <label>Rippenbreite (mm)<input name="rib_width" type="number" min="2" max="12" step=".1" required></label>

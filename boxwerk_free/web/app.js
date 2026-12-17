@@ -414,13 +414,13 @@ const resetFields=new Map();
 const related={
    divider_bevel:'trennwandfase schräge',edge_bevel:'abschrägung kantenfase',grid_pry:'entnahmekerbe',
    hinge_style:'gelenk scharnier stift',hinge_length_target:'teilung ziellänge',hinge_segment_size:'rollenabstand',
-   finger:'griffmulde öffnungshilfe',ribs:'verstärkung rippen',divider_mode:'fachhöhe',
+   finger:'griffmulde öffnungshilfe',ribs:'verstärkung rippen',rib_transition:'rippenfuß verstärkung hohlkehle fase',rib_foot:'rippenradius rippenfase',divider_mode:'fachhöhe',
    partition_mode:'fächer unterteilung',tab_mode:'zunge öffnungshilfe',rim_joint_gap:'deckelspiel fuge'
   };
 // View preference only. The entire design remains active in either mode.
 const essentials=new Set(`base_style measure_from width depth height total_height wall edge_bevel grid_x grid_y grid_z grid_stack grid_magnets
  partition_mode partition_columns partition_rows lid_style lid_height split_mode open_split_mode split_angle front_drop finger tab_mode
- closure magnet_type latch_amount hinge_style hinge_pin metal_count metal_length metal_diameter metal_clearance ribs lid_ribs handle finish match_lid wrap_corners lattice cell_pitch
+ closure magnet_type latch_amount hinge_style hinge_pin metal_count metal_length metal_diameter metal_clearance ribs lid_ribs rib_transition rib_foot handle finish match_lid wrap_corners lattice cell_pitch
  strut lining motif period relief grain_pitch`.split(/\s+/));
 let expert=false;
 

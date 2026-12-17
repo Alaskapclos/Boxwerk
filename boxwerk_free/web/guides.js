@@ -83,9 +83,18 @@ export function drawGuides(data,form){
  if(d.ribs&&!g){
   const w=limit(d.rib_width*2.6,5,28),z=d.rib_depth*5,step=limit(d.rib_spacing*1.6,32,49);
   let ribs=box(4,54,128,14);
-  for(const x of [68-step,68,68+step])ribs+=box(x-w/2,54-z,w,z,green);
+  const size=Math.min(d.rib_foot,d.rib_width/2,d.rib_depth);
+  const a=d.rib_transition==='straight'?0:Math.min(size*5,z,(step-w)/2);
+  for(const x of [68-step,68,68+step]){
+   ribs+=box(x-w/2,54-z,w,z,green);
+   if(a)for(const side of [-1,1]){
+    const edge=x+side*w/2;
+    const curve=d.rib_transition==='round'?`a${a} ${a} 0 0 ${side<0?1:0} ${side*a} ${a}`:`l${side*a} ${a}`;
+    ribs+=path(`M${edge} 54v${-a}${curve}Z`);
+   }
+  }
   show('ribs','Rippen von oben',ribs+span(68-w/2,48-z,w)+rise(68+w/2+4,54-z,z)+span(68-step,77,step),
-   [`${fmt(d.rib_width)} mm breit`,`${fmt(d.rib_depth)} mm tief`,`Abstand ca. ${fmt(d.rib_spacing)} mm`]);
+   [`${fmt(d.rib_width)} mm breit`,`${fmt(d.rib_depth)} mm tief`,`Abstand ca. ${fmt(d.rib_spacing)} mm`,...(a?[`${d.rib_transition==='round'?'Radius':'Fase'} bis ${fmt(size)} mm`]:[])]);
  }
  if(s.grip){
   const grip=s.grip,k=110/(2*grip.grip_outer),w=k*grip.grip_width,spanX=k*grip.grip_span,y=limit(d.handle_reach*k,18,48);
