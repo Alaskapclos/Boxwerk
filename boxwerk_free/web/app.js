@@ -158,7 +158,7 @@ function invalidate(){
  additional.clear();$('extent').textContent='';
  valid=false; $('viewAll').disabled=true;$('zip').disabled=true;$('report').textContent='Bitte neu berechnen.';
  $('badge').textContent='Entwurf wird geprüft';$('motion').hidden=true;
- $('dimensions').textContent='';$('layout').replaceChildren();$('wallTools').hidden=true;$('compartment').textContent='';
+ $('dimensions').textContent='';$('layout').replaceChildren();$('cellTools').hidden=true;$('wallTools').hidden=true;$('compartment').textContent='';
  $('metalInfo').textContent='';$('closedHingeInfo').textContent='';$('shellSize').textContent='';
  clearProblem();
  $('sealInfo').textContent='';$('pipInfo').textContent='';$('viewPip').hidden=true;
@@ -724,7 +724,111 @@ function drawPlan(data){
   }
  }
  if(additional.size)$('compartment').textContent=(additional.size+1)+' Fächer gewählt';
- drawWalls(data);liveSketch(data);
+ drawWalls(data);showCell(data);liveSketch(data);
+}
+// Convert an evenly spaced grid only on an explicit edit. Preserve clear edges,
+// including the extra half wall at the two outside cells.
+function editableGrid(data,path){
+ const cells=data.leaves,t=design.divider;
+ if(cells.length>32||cells.some(c=>Math.min(c.width,c.depth)<5-1e-8))return null;
+ let focus='';
+ function build(list,key){
+  if(list.length===1){
+   if(list[0].path===path)focus=key;
+   return null;
+  }
+  const axis=list.some(c=>c.x!==list[0].x)?'x':'y';
+  const dim=axis==='x'?'width':'depth';
+  const starts=[...new Set(list.map(c=>c[axis]))].sort((a,b)=>a-b);
+  const mid=starts[Math.floor(starts.length/2)];
+  const end=Math.max(...list.map(c=>c[axis]+c[dim]));
+  return {axis,ratio:(mid-t-starts[0])/(end-t-starts[0]),
+   first:build(list.filter(c=>c[axis]<mid),key+'a'),
+   second:build(list.filter(c=>c[axis]>=mid),key+'b')};
+ }
+ const tree=build(cells,'');
+ return {tree,focus};
+}
+function showCell(data){
+ const panel=$('cellTools'),regular=design.partition_mode==='regular';
+ panel.hidden=true;
+ if(wall||additional.size||data.leaves.length<2)return;
+ const cell=data.leaves.find(c=>c.path===selected);
+ const plan=regular?editableGrid(data,selected):{tree:design.tree,focus:selected};
+ if(!plan){
+  $('compartment').textContent+=' · Freie Maße benötigen höchstens 32 Fächer mit mindestens 5 mm je Seite.';
+  return;
+ }
+ panel.hidden=false;
+ const {size}=data,t=design.divider;
+ const inputs=[$('cellWidth'),$('cellDepth'),$('cellHeight')];
+ const [width,depth,height]=inputs;
+ const clean=n=>Number(n.toFixed(8));
+ // The last split on each axis controls the clear dimension. Keep only the
+ // closest boundary on each side when assigning shared wall heights.
+ const bounds={},axes={},span={x:size.width,y:size.depth};
+ let node=plan.tree;
+ for(const side of plan.focus){
+  const axis=node.axis,free=span[axis]-t,first=side==='a';
+  bounds[axis+side]=node;
+  axes[axis]={node,free,first};
+  span[axis]=free*(first?node.ratio:1-node.ratio);
+  node=first?node.first:node.second;
+ }
+ const heights=new Set(Object.values(bounds).map(n=>clean(n.height??size.divider_height)));
+ width.value=clean(cell.width);depth.value=clean(cell.depth);
+ width.disabled=!axes.x;depth.disabled=!axes.y;
+ height.value=heights.size===1?[...heights][0]:'';
+ const initial=inputs.map(i=>i.value);
+ $('cellApply').textContent=regular?'Als freie Teilung übernehmen':'Fachmaße übernehmen';
+ $('cellHint').textContent=[
+  axes.x?'Bewegliche Wand '+(axes.x.first?'rechts':'links')+'.':'Breite durch Box vorgegeben.',
+  axes.y?'Bewegliche Wand '+(axes.y.first?'hinten':'vorne')+'.':'Länge durch Box vorgegeben.',
+  regular?'Beim Übernehmen wird das Raster zur freien Aufteilung.':'',
+  size.slope?.drop?'Die Schräge begrenzt die tatsächliche Höhe.':''
+ ].join(' ');
+ const error=$('cellError');
+ error.textContent='';
+ function change(apply){
+  if(busy||!valid||wall||layout!==data)return;
+  error.textContent='';
+  const edits=new Map();
+  for(const [i,axis] of ['x','y'].entries()){
+   const input=inputs[i],a=axes[axis];
+   if(!a||input.value===initial[i])continue;
+   const mm=input.valueAsNumber;
+   if(!Number.isFinite(mm)||mm<5||mm>a.free-5+1e-8){
+    error.textContent=(i?'Länge':'Breite')+' zwischen 5 und '+clean(a.free-5)+' mm wählen.';break;
+   }
+   edits.set(a.node,a.first?mm/a.free:1-mm/a.free);
+  }
+  const z=height.valueAsNumber,custom=height.value!==initial[2];
+  const limit=size.height-(design.lid_style==='flat'&&!(design.base_style==='gridfinity'&&design.height_mode!=='total')?design.lip_depth+design.lid_clearance:0);
+  if(custom&&(!Number.isFinite(z)||z<.1||z>limit))error.textContent='Wandhöhe zwischen 0,1 und '+clean(limit)+' mm wählen.';
+  const walls=[],shared=new Set(Object.values(bounds));
+  function rebuild(n,x,y,w,d){
+   if(Math.min(w,d)<5-1e-8)error.textContent='Jedes Nachbarfach braucht mindestens 5 mm pro Seite.';
+   if(!n)return null;
+   const next={...n,ratio:edits.get(n)??n.ratio};
+   if(custom&&shared.has(n))next.height=z;
+   const vertical=n.axis==='x',a=((vertical?w:d)-t)*next.ratio,h=next.height??size.divider_height;
+   walls.push(vertical?[x+a,y,t,d,h]:[x,y+a,w,t,h]);
+   next.first=vertical?rebuild(n.first,x,y,a,d):rebuild(n.first,x,y,w,a);
+   next.second=vertical?rebuild(n.second,x+a+t,y,w-a-t,d):rebuild(n.second,x,y+a+t,w,d-a-t);
+   return next;
+  }
+  const tree=rebuild(plan.tree,-size.width/2,-size.depth/2,size.width,size.depth);
+  if(error.textContent){liveSketch(data);return}
+  if(!apply){liveSketch({...data,walls},true);return}
+  if(regular&&design.tree&&!confirm('Die bisherige freie Aufteilung durch dieses Raster ersetzen?'))return;
+  editTree('',tree,plan.focus,[['',tree]],regular);
+ }
+ for(const i of inputs){
+  i.oninput=()=>change(false);
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();change(true)}};
+ }
+ $('cellApply').onclick=()=>change(true);
+ $('cellReset').onclick=()=>{showCell(data);liveSketch(data)};
 }
 function split(axis){
  if(!valid||busy||design.partition_mode!=='free')return;
@@ -906,9 +1010,10 @@ $('new').onclick=()=>{if(defaults&&!busy){selected='';wall=null;revision=null;$(
 initialise().then(()=>setBusy(false)).catch(e=>{status.textContent='Entwurf konnte nicht gestartet werden: '+e.message});
 
 // The local worker validates the whole edited tree before it replaces the current plan.
-async function editTree(path,replacement,focus,changes=[[path,replacement]]){
- if(!valid||busy||design.partition_mode!=='free')return;
+async function editTree(path,replacement,focus,changes=[[path,replacement]],convert=false){
+ if(!valid||busy||design.partition_mode!==(convert?'regular':'free'))return;
  const candidate=structuredClone(design);
+ if(convert)candidate.partition_mode='free';
  for(const [target,value] of changes){
   let parent=candidate,key='tree';
   for(const step of target){parent=parent[key];key=step==='a'?'first':'second'}
@@ -917,9 +1022,9 @@ async function editTree(path,replacement,focus,changes=[[path,replacement]]){
  ++generation;setBusy(true);
  try{
   const result=await local('layout',candidate);
-  invalidate();selected=focus;wall=null;design=result.design;draw(result);saveLocal(design);
+  invalidate();selected=focus;wall=null;fill(result.design);draw(result);saveLocal(design);
   status.textContent='Aufteilung übernommen.';schedulePreview();
- }catch(e){status.textContent=e.message;liveSketch(layout)}
+ }catch(e){status.textContent=e.message;$('cellError').textContent=e.message;liveSketch(layout)}
  finally{setBusy(false)}
 }
 function moveWall(mm){
@@ -958,7 +1063,7 @@ function drawWalls(data){
   rect.onfocus=()=>placeArrow();
   function choose(){
    if(busy)return;
-   additional.clear();wall={node,path,span,index:wallIndex};liveSketch(data);$('wallTools').hidden=false;
+   $('cellTools').hidden=true;additional.clear();wall={node,path,span,index:wallIndex};liveSketch(data);$('wallTools').hidden=false;
    $('wallLabel').firstChild.textContent=(horizontal?'Freie Tiefe vorne':'Freie Breite links')+' (mm)';
    $('ownHeight').placeholder=fmt(data.size.divider_height)+' mm';
    $('ownHeight').value=node.height??'';$('mm').value=Number((span*node.ratio).toFixed(8));$('mm').max=span-5;

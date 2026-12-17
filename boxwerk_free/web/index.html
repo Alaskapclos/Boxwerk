@@ -375,7 +375,19 @@
 <div class="liveBox"><div id="livePlan" aria-label="Drehbare 3D-Skizze des Unterteils"></div>
 <button type="button" id="liveHome" title="Blickwinkel zurücksetzen">Vorderansicht von oben</button>
 <span id="liveLabel">3D-Livevorschau</span></div></div>
-<p class="note" id="liveMeasure"></p><p id="compartment">Kein Fach gewählt</p><div id="freePartitionTools"><div class="split-controls"><label>Teilung · Verhältnis oder mm<input id="ratio" aria-label="Teilungsverhältnis" value="2:3" placeholder="2:3 oder 45 mm"></label><button id="splitX" type="button" disabled>Links / rechts teilen</button><button id="splitY" type="button" disabled>Vorne / hinten teilen</button><button id="clear" type="button" disabled>Alle Teilungen entfernen</button></div><p class="note">2:3 teilt im Verhältnis. 45 mm legt die linke Breite oder vordere Tiefe fest. Mit Umschalt-Klick mehrere Fächer wählen. Die Trennwandstärke wird vorher abgezogen. Rundungen begrenzen den Platz in den Ecken.</p></div>
+<p class="note" id="liveMeasure"></p><p id="compartment">Kein Fach gewählt</p><div id="cellTools" hidden>
+<div class="split-controls">
+<label>Breite (mm)<input type="number" step="any" min="5" id="cellWidth" required></label>
+<label>Länge (mm)<input type="number" step="any" min="5" id="cellDepth" required></label>
+<label>Wandhöhe (mm)<input type="number" step="any" min="0.1" id="cellHeight" placeholder="Verschieden"></label>
+<button type="button" id="cellApply">Fachmaße übernehmen</button>
+<button type="button" id="cellReset">Zurücksetzen</button>
+</div>
+<p class="note" id="cellHint"></p>
+<p class="note">Länge von vorne nach hinten. Gemeinsame Trennwände verändern auch Nachbarfächer. Die Höhe gilt für alle Trennwände am gewählten Fach, Boden und Außenwände bleiben gleich.</p>
+<p role="status" id="cellError"></p>
+</div>
+<div id="freePartitionTools"><div class="split-controls"><label>Teilung · Verhältnis oder mm<input id="ratio" aria-label="Teilungsverhältnis" value="2:3" placeholder="2:3 oder 45 mm"></label><button id="splitX" type="button" disabled>Links / rechts teilen</button><button id="splitY" type="button" disabled>Vorne / hinten teilen</button><button id="clear" type="button" disabled>Alle Teilungen entfernen</button></div><p class="note">2:3 teilt im Verhältnis. 45 mm legt die linke Breite oder vordere Tiefe fest. Mit Umschalt-Klick mehrere Fächer wählen. Die Trennwandstärke wird vorher abgezogen. Rundungen begrenzen den Platz in den Ecken.</p></div>
 <div id="wallTools" hidden><label id="wallLabel">Wandposition (mm)<input type="number" id="mm" step="any" min="5"></label>
 <label>Eigene Höhe (mm)<input type="number" min="0.1" step="any" placeholder="Standard" id="ownHeight"></label>
 <button id="setMm">Maße übernehmen</button><button id="equal">Halbieren</button><button id="merge">Teilung aufheben</button></div></section>
