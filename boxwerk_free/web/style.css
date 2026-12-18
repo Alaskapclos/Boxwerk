@@ -183,3 +183,6 @@ footer a,.legalFallback a{color:#145848}
  body>main,body>footer,header>:not(strong,.legalLinks),#alphaBadge{display:none!important}
  .legalFallback{display:block;font-size:16px}
 }
+
+aside{overflow-anchor:none}
+#saveDialog{max-width:min(26rem,90vw)}
