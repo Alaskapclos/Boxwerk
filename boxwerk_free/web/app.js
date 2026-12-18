@@ -6,7 +6,7 @@ import {guidance,suggestion} from './help.js';
 import {setupGallery} from './gallery.js';
 import {drawGuides} from './guides.js';
 import {viewer} from './viewer.js';
-import {designFile,parseText,maxFileBytes} from './design-file.js';
+import {designFile,projectInfo,parseText,maxFileBytes} from './design-file.js';
 const $=id=>document.getElementById(id), form=$('design'), status=$('status');
 // The public site has a dedicated origin. No automatic drafts or offline cache.
 
@@ -143,11 +143,27 @@ function attachTextures(printable,result){
  showTextures();
 }
 let savedPrint=null;
-function invalidate(){
+function editingNumber(){
+ const field=document.activeElement;
+ return field?.form===form&&field.type==='number'?field:null;
+}
+// Anchor each synchronous layout change separately so manual scrolling
+// while validation is pending is respected.
+function keepPosition(render){
+ const field=editingNumber();
+ if(!field)return render();
+ const pane=form.closest('aside'),top=field.getBoundingClientRect().top;
+ try{return render()}finally{
+  if(field===document.activeElement&&field.getClientRects().length)
+   pane.scrollTop+=field.getBoundingClientRect().top-top;
+ }
+}
+function invalidate(){return keepPosition(clearModel)}
+function clearModel(){
  stopPreview();
  $('exportDialog').close();$('exportParts').replaceChildren();
  $('exportSTL').disabled=true;$('exportSTL').title='Nach der Berechnung verfügbar';
- for(const guide of form.querySelectorAll('.measureGuide'))guide.hidden=true;
+ if(!editingNumber())for(const guide of form.querySelectorAll('.measureGuide'))guide.hidden=true;
  savedPrint=null;
  $('liveLabel').textContent='Entwurf wird geprüft';
  $('livePlan').style.opacity=.45;$('liveMeasure').textContent='';
@@ -492,7 +508,8 @@ function clearProblem(){
  form.querySelector('.problem')?.classList.remove('problem');
  $('inlineError')?.remove();
 }
-function problem(message,field){
+function problem(message,field){return keepPosition(()=>problemContent(message,field))}
+function problemContent(message,field){
  $('liveLabel').textContent='Eingaben prüfen · letzte Ansicht';
  clearProblem();$('badge').textContent='Eingaben prüfen · keine aktuelle Vorschau';
  status.textContent=message;status.classList.add('error');
@@ -516,6 +533,7 @@ function problem(message,field){
  if(field&&!field.disabled){
   const label=field.closest('label');label.classList.add('problem');
   const note=document.createElement('span');note.id='inlineError';note.className='error';note.textContent=message;label.append(note);
+  if(editingNumber()){buttons();return}
   if(label.hidden){$('search').value='';if(!essentials.has(field.name))setExpert(true);else filter()}
   for(let g=label.closest('details');g;g=g.parentElement.closest('details'))g.open=true;
   label.scrollIntoView({block:'nearest'});
@@ -538,7 +556,8 @@ function showFrontDimensions(size){
  }
  if(size.tab)$('tabInfo').textContent='Breite an der Spitze '+fmt(size.tab.tab_width)+' mm · Ansatz '+fmt(size.tab.tab_base_width)+' × '+fmt(size.tab.tab_base_height)+' mm.';
 }
-function controls(){
+function controls(){return keepPosition(()=>controlsContent())}
+function controlsContent(){
  syncControls(design,form,$,busy,valid);
  const radiusOptions=form.elements.radius_mode.options;
  const labels=design.base_style==='gridfinity'
@@ -581,13 +600,30 @@ async function update(report=true,persist=true,editStarted=false){
   draw(data);if(persist)saveLocal(data.design);status.textContent='Aufteilung bereit. Modell bei Bedarf neu berechnen.';if(report||editStarted)schedulePreview();
  }catch(e){if(run===generation)problem(e.message)}
 }
-async function loadIncoming(incoming,message){
+for(const id of ['project','bedX','bedY'])$(id).addEventListener('change',()=>{
+ if(valid&&!busy)saveLocal(layout.design);
+});
+async function loadIncoming(incoming,message,fallback=''){
  const data=await local('validate',incoming);
+ const info=data.file.project;
+ if(info||fallback)$('project').value=(info?.name||fallback).slice(0,60);
+ if(info){$('bedX').value=info.bedX;$('bedY').value=info.bedY}
  revision=null;fill(data.design);selected='';wall=null;invalidate();draw(data);saveLocal(data.design);status.textContent=message+' Bitte das Modell neu berechnen.';
 }
-$('saveDesign').onclick=async()=>{
+$('saveDesign').onclick=()=>{
+ if(busy||!check())return;
+ $('saveName').value=$('project').value;
+ $('saveDialog').showModal();$('saveName').select();
+};
+$('cancelSave').onclick=()=>$('saveDialog').close();
+$('saveForm').onsubmit=async event=>{
+ event.preventDefault();
+ const name=$('saveName').value.trim();
+ if(!name)return;
+ $('saveDialog').close();
  if(busy||!check())return;clearTimeout(editTimer);++generation;read();const snapshot=structuredClone(design);setBusy(true);
- try{const data=await local('validate',designFile(snapshot));
+ try{const data=await local('validate',designFile(snapshot,projectInfo(name)));
+  $('project').value=data.file.project.name;$('project').oninput?.();
   const url=URL.createObjectURL(new Blob([JSON.stringify(data.file,null,2)+'\n'],{type:'application/json'}));
   const link=document.createElement('a');link.href=url;link.download=($('project').value.trim().replace(/[^\p{L}\p{N}_ -]/gu,'_')||'Boxwerk-Free')+'-Entwurf.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   if(!valid)draw(data);saveLocal(data.design);status.textContent='Entwurfsdatei zum Herunterladen bereit.';
@@ -602,12 +638,12 @@ $('designFile').onchange=async()=>{
  try{const current=await local('layout',structuredClone(read()));saveLocal(current.design)}catch{}
  try{if(file.size>maxFileBytes)throw Error('Die Entwurfsdatei ist zu groß (höchstens 64 KiB).');
   let incoming;try{incoming=parseText(await file.text())}catch{throw Error('Die Datei enthält kein lesbares JSON.')}
-  await loadIncoming(incoming,'Entwurf aus Datei geladen.');
-  $('project').value=file.name.replace(/(-Entwurf)?[.]json$/i,'');
+  await loadIncoming(incoming,'Entwurf aus Datei geladen.',file.name.replace(/(-Entwurf)?[.]json$/i,''));
  }catch(e){status.textContent='Datei nicht geladen. Dein Entwurf bleibt erhalten. '+e.message}
  finally{$('designFile').value='';setBusy(false)}
 };
-function draw(data){
+function draw(data){return keepPosition(()=>drawContent(data))}
+function drawContent(data){
  valid=true;layout=data;controls();drawGuides(data,form);
  $('dimensions').textContent='Innen '+[data.size.width,data.size.depth,data.size.height].map(n=>n.toLocaleString('de-DE')).join(' × ')+' mm · '+data.leaves.length+(data.leaves.length===1?' Fach':' Fächer');
  if(data.walls.length){
@@ -1115,7 +1151,7 @@ async function openProject(name,d,date=null){
  if(busy)return;
  ++generation;setBusy(true);
  try{
-  await loadIncoming(designFile(d),'Entwurf geöffnet.');
+  await loadIncoming(d.format==='boxwerk-free'?d:designFile(d),'Entwurf geöffnet.',name);
   revision=date?{date,name,snapshot:textureSnapshot(layout)}:null;
   $('project').value=name;$('library').close();page('model');schedulePreview(date===null);
   if(layout.size.grip){
@@ -1212,7 +1248,7 @@ setupProjects({
    $('transfer').replaceChildren();
    attachTextures(files.pip?{pip:files.pip}:files,layout);
   }
-  $('project').value=name;$('project').oninput?.();
+  $('project').value=name;$('project').oninput?.();saveLocal(layout.design);
  }
 });
 
