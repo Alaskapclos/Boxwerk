@@ -439,4 +439,9 @@
 <label>Projektname<input id="title" maxlength="60"></label><button id="keep">Version speichern</button><button id="bin">Papierkorb</button>
 <p id="libraryNote" role="status"></p><p id="usage" class="note"></p><div id="saved"></div></div></dialog>
 <footer><a href="./impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="./datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <span id="offline">Berechnung im Browser · keine automatische Sicherung</span> · Boxwerk Free · eigene Anwendung unter AGPL-3.0-only · 3D-Ansicht: Three.js unter MIT · Berechnung auf diesem Gerät mit OpenSCAD und Pyodide</footer>
-<script type="module" src="./static/app.js"></script></body></html>
+<script type="module" src="./static/app.js"></script><dialog id="saveDialog" aria-labelledby="saveHeading"><form id="saveForm">
+<h2 id="saveHeading">Entwurf speichern</h2>
+<label>Projektname<input id="saveName" required maxlength="60" pattern=".*\S.*" autofocus></label>
+<p class="note">Der Name gilt auch für den STL-Export. Die Druckbettmaße werden im Entwurf gespeichert.</p>
+<button type="submit">Speichern</button> <button type="button" id="cancelSave">Abbrechen</button>
+</form></dialog></body></html>
