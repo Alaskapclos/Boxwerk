@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Revision metadata and print files commit in the same transaction.
-import {designFile} from './design-file.js';
+import {designFile,projectInfo} from './design-file.js';
 import {zip} from './print.js';
 const $=id=>document.getElementById(id);
 const oldKey='boxwerk-free.projects.v1';
@@ -44,7 +44,7 @@ async function local(action,item={},archive=null){
      const last=rows.filter(r=>r.name===item.name).at(-1);
      if((last?.date??0)!==item.expected)throw Error(conflict);
      const date=rows.reduce((t,r)=>Math.max(t,r.date+1),Date.now());
-     result={date,name:item.name,design:item.design,plan:item.plan,number:(last?.number||0)+1,bytes:archive?.size||0};
+     result={date,name:item.name,design:item.design,project:item.project,plan:item.plan,number:(last?.number||0)+1,bytes:archive?.size||0};
      rows.push(result);
      if(archive)s.add(archive,date);
     }else{
@@ -83,7 +83,7 @@ export function setupProjects({button,open,current,saved,allowLocal=()=>true}){
    if(!!row.trash!==trash)continue;
    const title=row.name+' · Version '+row.number;
    const base=row.name.replace(/[^\p{L}\p{N} _.-]/gu,'_')+'-V'+row.number;
-   const entry=button('saved',title+' · '+new Date(row.date).toLocaleString('de-DE'),safe(()=>open(row.name,row.design,row.date)));
+   const entry=button('saved',title+' · '+new Date(row.date).toLocaleString('de-DE'),safe(()=>open(row.name,designFile(row.design,row.project),row.date)));
    entry.disabled=trash;
    if(row.plan){
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -97,7 +97,7 @@ export function setupProjects({button,open,current,saved,allowLocal=()=>true}){
    }
    const actions=document.createElement('div');actions.className='versionActions';$('saved').append(actions);
    const add=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=safe(fn);actions.append(b)};
-   add('JSON',()=>download(new Blob([JSON.stringify(designFile(row.design),null,2)]),base+'.json'));
+   add('JSON',()=>download(new Blob([JSON.stringify(designFile(row.design,row.project),null,2)]),base+'.json'));
    if(row.bytes)add('Druck-ZIP',async()=>download(await store('file',row),base+'.zip'));
    add(trash?'Wiederherstellen':'In den Papierkorb',async()=>{
     await store('toggle',row);await refresh();note(trash?'Version wiederhergestellt.':'Version im Papierkorb.');
@@ -147,13 +147,14 @@ export function setupProjects({button,open,current,saved,allowLocal=()=>true}){
   const name=$('title').value.trim(),state=current();
   if(!name||!state)throw Error('Bitte gültigen Entwurf und Namen angeben.');
   const {design,files,plan,labels}=state,expected=rows.filter(r=>r.name===name).at(-1)?.date||0;
+  const project=projectInfo(name);
   let archive=null;
   if(files){
-   const entries={'Entwurf.json':JSON.stringify(designFile(design),null,2),'Druckhinweise.txt':$('report').textContent};
+   const entries={'Entwurf.json':JSON.stringify(designFile(design,project),null,2),'Druckhinweise.txt':$('report').textContent};
    for(const [id,bytes] of Object.entries(files))entries[labels[id].name+'.stl']=bytes;
    archive=zip(entries);
   }
-  const row=await store('save',{name,design,plan:store===local?plan:null,expected},archive);
+  const row=await store('save',{name,design,project,plan:store===local?plan:null,expected},archive);
   saved(row);await refresh();note('Version '+row.number+(archive?' mit Druckdateien':' als Entwurf')+' gespeichert.');
  });
 }
