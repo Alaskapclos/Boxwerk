@@ -401,7 +401,8 @@ module filament_entry_elbow() {
 }
 // Cut past both outer faces in one pass so there is no obstruction
 // between separate bearings or in the approach from either side.
-pin_cut_length = hinge_pin=="metal" ? width+2*(wall+rib_depth+hinge_diameter+2) : hinge_span+2;
+// Print-in-place has no separate pin and supplies no hinge_span.
+pin_cut_length = pip_active ? 0 : hinge_pin=="metal" ? width+2*(wall+rib_depth+hinge_diameter+2) : hinge_span+2;
 module filament_body_channel() {
     translate([0,axis_y,axis_z]) upright_bore(pin_cut_length,hinge_bore_d);
 }
