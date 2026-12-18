@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {designFile} from './design-file.js';
+import {designFile,projectInfo} from './design-file.js';
 const encoder=new TextEncoder();
 const labels={seal:'TPU-Dichtung',pip:'Print-in-Place',body:'Unterteil',lid:'Deckel',latch:'Riegel',handle:'Griff',handle_mounts:'Griffprobe'};
 const $=id=>document.getElementById(id);
@@ -9,6 +9,10 @@ const table=Uint32Array.from({length:256},(_,n)=>{
 });
 // Uncompressed ZIP32. Each entry contains the exact bytes already previewed.
 export function zip(entries){
+ // ZIP stores local time with two-second precision.
+ const now=new Date();
+ const time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+ const date=((Math.min(2107,Math.max(1980,now.getFullYear()))-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
  const content=[],directory=[];
  let offset=0,length=0;
  for(const [name,raw] of Object.entries(entries)){
@@ -18,7 +22,7 @@ export function zip(entries){
   for(const b of bytes)crc=(crc>>>8)^table[(crc^b)&255];
   const head=new DataView(new ArrayBuffer(30)),central=new DataView(new ArrayBuffer(46));
   head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,2048,true);
-  head.setUint16(12,33,true);head.setUint32(14,~crc,true);
+  head.setUint16(10,time,true);head.setUint16(12,date,true);head.setUint32(14,~crc,true);
   head.setUint32(18,bytes.length,true);head.setUint32(22,bytes.length,true);head.setUint16(26,filename.length,true);
   central.setUint32(0,0x02014b50,true);central.setUint16(4,20,true);
   new Uint8Array(central.buffer,6,26).set(new Uint8Array(head.buffer,4));
@@ -138,7 +142,8 @@ export function preparePrint(files,data,probe=false){
   if(files.handle_mounts)lines.push('Griffprobe – der Entwurf enthält die vollständige Box.');
   $('report').textContent=lines.join('\n');
   $('zip').onclick=()=>{
-   entries[name+'.json']=JSON.stringify(designFile(d),null,2);entries['Druckhinweise.txt']=lines.join('\n');
+   let project;try{project=projectInfo()}catch(e){$('report').textContent=e.message;return}
+   entries[name+'.json']=JSON.stringify(designFile(d,project),null,2);entries['Druckhinweise.txt']=lines.join('\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(zip(entries));a.download=name+'.zip';a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   };
