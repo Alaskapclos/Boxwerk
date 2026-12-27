@@ -433,25 +433,50 @@ const related={
    finger:'griffmulde öffnungshilfe',ribs:'verstärkung rippen',rib_transition:'rippenfuß verstärkung hohlkehle fase',rib_foot:'rippenradius rippenfase',divider_mode:'fachhöhe',
    partition_mode:'fächer unterteilung',tab_mode:'zunge öffnungshilfe',rim_joint_gap:'deckelspiel fuge'
   };
-// View preference only. The entire design remains active in either mode.
+// Collapsing controls only changes visibility, never the active design.
 const essentials=new Set(`base_style measure_from width depth height total_height wall edge_bevel grid_x grid_y grid_z grid_stack grid_magnets
  partition_mode partition_columns partition_rows lid_style lid_height split_mode open_split_mode split_angle front_drop finger tab_mode
  closure magnet_type latch_amount hinge_style hinge_pin metal_count metal_length metal_diameter metal_clearance ribs lid_ribs rib_transition rib_foot handle finish match_lid wrap_corners lattice cell_pitch
- strut lining motif period relief grain_pitch`.split(/\s+/));
-let expert=false;
-
-function setExpert(value){
- expert=value;
-
- filter();
+ strut lining motif period relief grain_pitch resolution`.split(/\s+/));
+const expertGroups=new Map();
+function installExpertGroups(){
+ for(const group of form.querySelectorAll('details.group')){
+  const summary=group.querySelector('summary');
+  const extra=[...group.querySelectorAll('input[name],select[name]')].filter(f=>!essentials.has(f.name));
+  if(!extra.length)continue;
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='expertToggle';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-controls',extra.map(field=>{
+   const row=field.closest('.settingRow')||field.closest('label');
+   return row.id||= 'expert-'+field.name;
+  }).join(' '));
+  toggle.innerHTML='<span>Expertenmodus</span><span class="expertCount" aria-hidden="true"></span>';
+  const state={extra,toggle,expanded:false};
+  expertGroups.set(group,state);
+  summary.after(toggle);
+  toggle.onclick=()=>{
+   state.expanded=!state.expanded;
+   if(state.expanded)for(const sub of group.querySelectorAll('details'))sub.open=true;
+   filter();
+  };
+ }
 }
-$('simpleMode').onclick=()=>setExpert(false);
-$('expertMode').onclick=()=>setExpert(true);
 function filter(){
  const q=$('search').value.trim().toLowerCase();
- $('simpleMode').setAttribute('aria-pressed',String(!expert));
- $('expertMode').setAttribute('aria-pressed',String(expert));
- $('modeHint').textContent=q?'Suche in beiden Ansichten':expert?'Alle verfügbaren Einstellungen':'Weitere Werte bleiben aktiv. Die Suche findet auch Expertenfelder.';
+ $('modeHint').hidden=!!q;
+ for(const [group,{extra,toggle,expanded}] of expertGroups){
+  const count=extra.filter(f=>!f.disabled).length;
+  const name=group.querySelector('summary').textContent.trim();
+  toggle.hidden=!!q;
+  toggle.disabled=!count;
+  toggle.setAttribute('aria-expanded',String(expanded&&count>0));
+  toggle.setAttribute('aria-label','Expertenmodus für '+name);
+  toggle.title=count?(expanded?'Expertenfelder ausblenden':'Expertenfelder einblenden'):'Für die aktuelle Auswahl sind keine weiteren Einstellungen aktiv.';
+  const badge=toggle.lastElementChild;
+  if(badge.textContent!==String(count))badge.textContent=String(count);
+ }
  const grid=form.elements.finish.value==='lattice'&&!form.elements.finish.disabled;
  const gyro=form.elements.lattice.value==='gyro3';
  $('gyroHint').hidden=!grid||!gyro;
@@ -462,15 +487,16 @@ function filter(){
  for(const label of form.querySelectorAll('label')){
   const field=label.querySelector('input,select');
   resetFields.get(field)?.();
-  const groupName=label.closest('.group').querySelector('summary').textContent;
+  const group=label.closest('.group');
+  const groupName=group.querySelector('summary').textContent;
   const terms=[field.name,...(related[field.name]||'').split(' '),...(aliases[field.name]||'').split(' ')].map(n=>n.toLowerCase());
   if(q&&field.disabled&&(terms.includes(q)||label.textContent.toLowerCase().includes(q)))found.add(groupName);
   const words=[label.textContent,...terms,groupName].join(' ').toLowerCase();
   if(field.disabled&&field.type==='number')field.value=design[field.name];
-  label.hidden=field.disabled||(!q&&!expert&&!essentials.has(field.name))||(/^[xyz]$/.test(q)?!terms.includes(q):!words.includes(q));
+  label.hidden=field.disabled||(!q&&!essentials.has(field.name)&&!expertGroups.get(group)?.expanded)||(/^[xyz]$/.test(q)?!terms.includes(q):!words.includes(q));
  }
  for(const g of groups.reverse()){
-  g.hidden=!g.querySelector('label:not([hidden])');
+  g.hidden=!g.querySelector('label:not([hidden])')&&(!!q||!expertGroups.get(g)?.extra.some(f=>!f.disabled));
   if(q&&!g.hidden)g.open=true;
   else if(!q&&openBefore)g.open=openBefore.includes(g);
  }
@@ -534,7 +560,12 @@ function problemContent(message,field){
   const label=field.closest('label');label.classList.add('problem');
   const note=document.createElement('span');note.id='inlineError';note.className='error';note.textContent=message;label.append(note);
   if(editingNumber()){buttons();return}
-  if(label.hidden){$('search').value='';if(!essentials.has(field.name))setExpert(true);else filter()}
+  if(label.hidden){
+   $('search').value='';
+   const state=expertGroups.get(label.closest('.group'));
+   if(state&&!essentials.has(field.name))state.expanded=true;
+   filter();
+  }
   for(let g=label.closest('details');g;g=g.parentElement.closest('details'))g.open=true;
   label.scrollIntoView({block:'nearest'});
  }
@@ -1018,6 +1049,7 @@ function selectPart(part){
 async function initialise(){
  defaults=await local('defaults');
  installResetButtons();
+ installExpertGroups();
  if('split_mode' in defaults){
   const name='Abgesenkter Deckel';
   projectButton('templates',name,()=>openProject(name,{...defaults,width:105,depth:120,corner:15,wall:3,height:70,split_mode:'angle',divider_mode:'percent',divider_percent:100,partition_mode:'regular',partition_columns:2,partition_rows:1,ribs:false,edge_bevel:1}));

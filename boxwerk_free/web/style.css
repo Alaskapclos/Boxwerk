@@ -14,10 +14,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(310px,30vw,420
 aside,.workspace,dialog{background:white;border-radius:16px;border:1px solid var(--line);min-width:0;padding:16px;overflow:auto}
 aside{padding-top:0}
 .settingHead{position:sticky;top:0;padding:12px 0 8px;z-index:3;background:white}
-.settingModes{display:flex;gap:3px;background:#edf2ed;border-radius:10px;padding:3px}
-.settingModes button{flex:1;background:transparent;color:#365449;border:0;padding:7px;box-shadow:none}
-.settingModes button[aria-pressed=true]{background:#316452;color:white}
-.settingModes button:focus-visible{outline:2px solid #aa6700}
+.expertToggle{display:flex;align-items:center;gap:7px;margin:9px 0 2px;padding:5px 10px;min-height:32px;font-size:13px;font-weight:600;background:#eff6f0;color:var(--green);border:1px solid #c6dbcc;border-radius:20px}
+.expertToggle::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 2px}
+.expertToggle[aria-expanded=true]{background:var(--green);color:white;border-color:var(--green)}
+.expertToggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.expertToggle:focus-visible{outline:2px solid #aa6700;outline-offset:2px}
+.expertCount{font-size:12px;line-height:18px;min-width:18px;border-radius:12px;background:#d6e8d9;color:#164e3e;padding:0 4px}
 #search{margin:8px 0 4px}
 #magnetInfo{white-space:pre-line}
 #hintToggle{padding:3px 8px;margin-top:5px;font-size:12px;color:var(--green)}
