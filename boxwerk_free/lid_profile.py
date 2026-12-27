@@ -73,7 +73,11 @@ def rail(d,section,cover,rim):
 def guide_track(d,section,cover):
     """Matching inner tongue and shoulder, with clearance shared between halves."""
     if not section:
-        section=dict(points=[],drop=0,gap=.6 if d.lid_style=='hinged' else 0)
+        # Match the hinge seam in kernel.scad, including layer-rounded heights.
+        gap = 0
+        if d.lid_style == 'hinged':
+            gap = .6 if d.height_mode == 'parts' else d.rim_joint_gap
+        section=dict(points=[],drop=0,gap=gap)
     allowance=d.guide_play/2*(-1 if cover else 1)
     start=-section['gap']-.15 if cover else -.15
     end=d.guide_height+allowance
