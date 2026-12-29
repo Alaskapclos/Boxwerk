@@ -231,14 +231,12 @@ module body_shell() {
 }
 module lid_outer() {
     h=lid_total+split_drop+(surface_rim?seam_gap/2:0);
-    split_clip(true) edge_clip(h,ribs && lid_ribs?rib_depth:0) union() {
-        difference() {
-            linear_extrude(h) profile(width+2*wall,depth+2*wall,shell_radius);
-            if(surface_rim && !hinge_closed_rim)
-                translate([-width/2-wall-1,-depth/2-wall-1,lid_total])
-                    cube([width+2*wall+2,depth/2+wall+1-rim_rear_end+.04,seam_gap/2+eps]);
-        }
-        if(ribs && lid_ribs) shell_ribs(lid_total+split_drop,true);
+    split_clip(true) edge_clip(h,ribs && lid_ribs?rib_depth:0)
+    difference() {
+        linear_extrude(h) profile(width+2*wall,depth+2*wall,shell_radius);
+        if(surface_rim && !hinge_closed_rim)
+            translate([-width/2-wall-1,-depth/2-wall-1,lid_total])
+                cube([width+2*wall+2,depth/2+wall+1-rim_rear_end+.04,seam_gap/2+eps]);
     }
 }
 
@@ -514,8 +512,17 @@ module lid_without_magnets() {
     else if(high_lid) difference() {
       union() {
         difference() {
-            union() {lid_outer();if(!inclined)snaprim_lid_material();}
-            if(!is_undef(finish) && finish!="smooth") wall_finish(true);
+            union() {
+                // Finish cutters protrude outside the wall. Add the ribs
+                // afterwards so their roots stay solid, as on the body.
+                difference() {
+                    union() {lid_outer();if(!inclined)snaprim_lid_material();}
+                    if(!is_undef(finish) && finish!="smooth") wall_finish(true);
+                }
+                if(ribs && lid_ribs)
+                    split_clip(true) edge_clip(lid_total+split_drop+(surface_rim?seam_gap/2:0),rib_depth)
+                        shell_ribs(lid_total+split_drop,true);
+            }
             if(pocket_active) finger_tool();
             if(closure=="latch" && extra_finger_clearance>0) latch_scoop();
             if(new_pin && !hinge_closed_rim) pin_lid_crown_cut();
