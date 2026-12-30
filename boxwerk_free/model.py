@@ -1163,7 +1163,10 @@ def seal_geometry(d):
     web=(d.wall-d.seal_slot)/2
     strip=round(d.seal_slot-2*d.seal_play,8)
     compressed=d.seal_height*(100-d.seal_squeeze)/100
-    groove=round(compressed-(.6 if d.lid_style=='hinged' else 0),8)
+    # Use the effective joint after layer rounding. Separate part heights
+    # retain the fixed clearance, even with a stored custom rim setting.
+    gap=0 if d.lid_style=='loose' else (.6 if d.height_mode=='parts' else d.rim_joint_gap)
+    groove=round(compressed-gap,8)
     if web<.6-1e-8:
         raise ValueError(f'Für die Dichtungsnut mindestens {d.seal_slot+1.2:g} mm Wandstärke wählen oder die Nut verkleinern.')
     if strip<.8:
