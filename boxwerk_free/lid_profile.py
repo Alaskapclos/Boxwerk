@@ -24,8 +24,6 @@ def section(d):
         raise ValueError(f'Deckelform: Vorne bleiben zu wenig Wandhöhe. Absenkung auf höchstens {max(0,d.height-reserve):.2f} mm oder Winkel verkleinern.')
     if d.seal:
         raise ValueError('Deckelform: Für die TPU-Dichtung eine gerade Teilung wählen oder die Dichtung ausschalten.')
-    if d.closure=='rim' and d.rim_construction!='recessed':
-        raise ValueError('Deckelform: Für den Schnapprand die versenkte Deckelzunge wählen.')
     if (d.closure=='rim' or d.guide) and (d.corner<.2 or d.shell_radius<.2 or min(d.width,d.depth)-2*max(d.corner,d.outer_inset)<1):
         raise ValueError('Deckelform: Für die Deckelzunge innen und außen mindestens 0,2 mm Radius und 1 mm gerade Seiten vorsehen.')
     # Quadratic fillets stop short of the end lands. Keep the hinge in a
@@ -49,13 +47,44 @@ def section(d):
             dz=-m*k*t*t if sign<0 else m*k*(1-t)**2
             points.append([y+k*(2*t-1),z+dz])
     points.append([d.depth/2+d.wall+20,0])
-    return dict(drop=round(fall,7),angle=degrees(a),front_height=tip,rear_lid=d.lid_height,
+    result=dict(drop=round(fall,7),angle=degrees(a),front_height=tip,rear_lid=d.lid_height,
                 front_lid=d.lid_height+fall,points=[[round(y,7),round(z,7)] for y,z in points],
                 gap=0 if d.lid_style=='open' else d.rim_joint_gap,wall_end=hi)
+    if d.closure=='rim' and d.rim_construction=='raised' and d.lid_style in ('loose','hinged'):
+        result['raised']=raised_profiles(d,rim)
+    return result
+
+
+def raised_profiles(d,rim):
+    # All heights are relative to the local split in each part's print frame.
+    # Radial distances are measured from the inside of the box wall.
+    q=rim/3.2
+    seat=d.wall-1.5
+    crest=seat+.12+d.rim_hold
+    c=d.rim_clearance
+    gap=d.rim_joint_gap
+    if gap+.05>1.05*q or 5*q+.8>d.lid_height+gap:
+        raise ValueError('Deckelform: Profilhöhe an Deckelfuge und hintere Deckelhöhe anpassen.')
+    def layer(z,low,high):
+        return [z,d.wall-high,d.wall-low] if d.rim_inverted else [z,low,high]
+    base=max(.02 if d.rim_inverted else 0,seat-1.2)
+    tongue=[layer(z,base,r) for z,r in [(-.1,seat),(1.2*q,seat),(1.7*q,crest),
+            (2*q,crest),(2.5*q,seat),(3*q,seat),(rim,seat-.2)]]
+    extent=-(d.rib_depth if d.ribs and d.lid_ribs and d.rim_inverted else 0)-.08
+    socket=[layer(z,extent,r) for z,r in [(gap-5*q,.03),(gap-3.6*q,seat+c),
+            (gap-2.6*q,crest+c),(gap-1.7*q,crest+c),(gap-1.05*q,seat-.06+c),(.1,seat-.06+c)]]
+    return dict(tongue=tongue,socket=socket)
+
 
 
 def rail(d,section,cover,rim):
     """Sweep a small detent section along the shared sloping perimeter."""
+    if 'raised' in section:
+        levels=section['raised']['socket' if cover else 'tongue']
+        # The lid is mirrored in Y. Reverse the body path for outward faces.
+        rows=levels if cover else levels[::-1]
+        profile=[(b,z) for z,a,b in rows]+[(a,z) for z,a,b in reversed(rows)]
+        return sweep(d,section,cover,[(r,z-section['gap'] if cover else -z) for r,z in profile],True)
     gap=section['gap']
     stop=rim-.08 if cover else rim
     def edge(t):

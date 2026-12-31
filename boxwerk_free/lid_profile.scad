@@ -19,9 +19,18 @@ module split_rail(cover) {
     }
 }
 module unbroken_rail(cover) {
-    intersection() {
+    // An empty second operand of intersection would erase the whole ring.
+    raised_split=inclined && closure=="rim" && rim_construction=="raised";
+    if(lid_style!="hinged" || (hinge_closed_rim && !raised_split)) {
         if(cover) cover_track(); else base_track();
-        if(lid_style=="hinged" && !hinge_closed_rim)
+    } else intersection() {
+        if(cover) cover_track(); else base_track();
+        if(raised_split)
+            let(stop=rim_rear_end-5-4*rim_profile_scale+(cover?.7:0))
+            scale([1,cover?-1:1,1])
+                translate([-width/2-wall-rib_depth-2,-depth/2-wall-rib_depth-2,-1])
+                    cube([width+2*(wall+rib_depth+2),depth/2+wall+rib_depth+2+stop,height+lid_total+floor+25]);
+        else
             scale([1,cover?-1:1,1])
                 translate([-width/2-wall-10,-depth/2-wall-10,-1])
                     cube([width+2*wall+20,depth/2+wall+10+rim_rear_end-(cover?.4:0),height+lid_total+floor+10]);

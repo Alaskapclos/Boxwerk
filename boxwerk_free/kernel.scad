@@ -414,7 +414,7 @@ module body_core() {
                     if(high_lid && closure=="latch" && latch_inset>0) latch_skin();
                 }
                 if(high_lid && closure=="latch" && latch_inset>0) latch_pocket();
-                if(!hinge_closed_rim) {if(guide || (inclined && closure=="rim")) split_rail(false); else snaprim_body_cavity();}}
+                if(!hinge_closed_rim) {if(guide || (inclined && closure=="rim" && rim_construction=="recessed")) split_rail(false); else snaprim_body_cavity();}}
             if(lid_style=="hinged" && hinge_style=="snap") snap_wall_relief(false);
             if(pip_active && !hinge_closed_rim) pip_clearance(false);
             if(filament_hinge || new_pin) filament_wall_relief(false);
@@ -437,7 +437,7 @@ module body_core() {
         seal_band(seal_slot,seal_depth+eps);
     if(new_pin && !cone_snap && hinge_end_bevel>0) pin_entry_bevels(false);
     if(hinge_closed_rim) intersection() {
-        if(inclined && closure=="rim") split_rail(false); else snaprim_body_cavity();
+        if(inclined && closure=="rim" && rim_construction=="recessed") split_rail(false); else snaprim_body_cavity();
         linear_extrude(height+floor+lid_total)
             offset(delta=.05) profile(width+2*wall,depth+2*wall,shell_radius);
     }
@@ -447,7 +447,7 @@ module body_core() {
         // needle of the top skin between the channel and the outside boundary.
         if(new_pin && filament_hinge && !hinge_closed_rim) let(recess_outer=high_lid && closure=="rim" && rim_construction=="recessed" && !rim_inverted,
             skin_depth=recess_outer ? rim_profile_height+.1 : .3+max(0,.25-hinge_effective_relief),
-            extra=recess_outer ? .6 : 0)
+            extra=recess_outer ? .6 : inclined && closure=="rim" && rim_construction=="raised" ? .15 : 0)
             translate([width/2-outer_inset,depth/2-outer_inset-extra,floor+height-skin_depth])
                 cube([shell_radius+2,shell_radius+2+extra,skin_depth+eps]);
         // Keep the closed-box insertion approach clear below the embedded end.
@@ -461,7 +461,7 @@ module body_without_magnets() {
     if(base_style=="gridfinity" && lid_style=="open") grid_body();
     else {
         body_core();
-        if(high_lid && closure=="rim") snaprim_body();
+        if(high_lid && closure=="rim") {if(inclined && rim_construction=="raised") split_rail(false); else snaprim_body();}
     }
 }
 // Cut the inner wall through the complete rim root in a single operation.
@@ -528,18 +528,27 @@ module lid_without_magnets() {
             if(new_pin && !hinge_closed_rim) pin_lid_crown_cut();
             translate([0,0,lid_thickness]) linear_extrude(lid_height+split_drop+eps+(surface_rim?seam_gap/2:0))
                 profile(width,depth,corner);
-            if(closure=="rim") snaprim_lid_cavity();
+            if(closure=="rim") {if(inclined && rim_construction=="raised") split_rail(true); else snaprim_lid_cavity();}
             if(lid_style=="hinged" && hinge_style=="snap") snap_wall_relief(true);
             if(pip_active && !hinge_closed_rim) pip_clearance(true);
             if(filament_hinge || new_pin) filament_wall_relief(true);
         }
         if(guide) split_rail(true);
         if(inclined) {
-            if(closure=="rim") split_rail(true);
+            if(closure=="rim" && rim_construction=="recessed") split_rail(true);
             split_walls();
         }
         if(tab_mode=="custom" && closure!="latch") front_tab();
-        else if(tab_mode=="auto" && !pocket_active && closure=="rim") translate([0,0,split_drop]) snaprim_lift_tab();
+        else if(tab_mode=="auto" && !pocket_active && closure=="rim") translate([0,0,split_drop])
+            if(inclined && rim_construction=="raised" && rim_inverted)
+                difference() {
+                    snaprim_lift_tab_v18();
+                    // Leave the lower attachment intact but clear the outside bead.
+                    limit=depth/2+wall-max(.02,wall-2.7)+.1;
+                    translate([-16,depth/2-1,lid_total+seam_gap-rim_profile_height-.12])
+                        cube([32,limit-depth/2+1,rim_profile_height+1]);
+                }
+            else snaprim_lift_tab();
         // Rear only; the former front pin closure is completely removed.
         if(lid_style=="hinged") for (s=hinge_segments) if(s[2]==1) {
             if(pip_active) pip_knuckle(s[0],s[1],true);
