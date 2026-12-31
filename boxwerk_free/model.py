@@ -477,6 +477,8 @@ def parse(data):
             raise ValueError('Gerüst mit Innenwand benötigt mindestens 0,4 mm Reststärke. Für offene Zellen den Anteil auf 0 setzen.')
         if d.wrap_corners:
             minimum=surface.minimum_corner(d)
+            if d.finish=='lattice' and d.corner<minimum-1e-8 and d.radius_mode=='manual':
+                raise ValueError(f'Umlaufendes Gitter braucht mindestens {minimum:.2f} mm Innenradius. Zellgröße verringern oder Ecken glatt lassen.')
             if d.outer_inset<minimum-1e-8:
                 if d.radius_mode!='inside':
                     raise ValueError(f'Umlaufendes Muster braucht mindestens {minimum+d.wall:.2f} mm Außenradius. Muster verkleinern oder Ecken glatt lassen.')

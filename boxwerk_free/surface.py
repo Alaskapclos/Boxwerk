@@ -300,6 +300,22 @@ def closed_field(sample, distance, length, pitch, periodic=True):
     return (1-mix)*sample(u)+mix*sample(u-span)
 
 
+def panel_span(d,length):
+    # A flat through-cut must stop before either rounded contour begins.
+    inset=max(d.corner,d.outer_inset) if d.finish=='lattice' else d.outer_inset
+    return length-2*inset-1.6
+
+
+def belt_inner(d,path):
+    """Match each outside station to the same arc angle or straight-side fraction."""
+    if d.finish!='lattice' or abs(d.corner-d.outer_inset)<1e-8:
+        return None
+    def ratio(length):
+        return (length-2*d.corner)/max(1e-8,length-2*d.outer_inset)
+    sx,sy=ratio(d.width),ratio(d.depth)
+    return [(x*sx,y*sy) for _,x,y,*_ in path]
+
+
 def belt(d,low,high,sides):
     """Closed cutter with shared vertices along the entire rounded perimeter."""
     height=high-low
@@ -373,6 +389,7 @@ def belt(d,low,high,sides):
                 t+=f*(limit-t)
             fade=clamp(min(z,top-low-z))
             cuts.append(-.04 if keep else max(.012,t*fade))
+    inner=belt_inner(d,path)
     if lattice and not d.lining:
         # Keep only material connected to the frame across the periodic mesh.
         seen={0}
@@ -392,7 +409,15 @@ def belt(d,low,high,sides):
     faces=[]
     def vertex(i,t,z):
         _,x,y,a,b,_,_=path[i]
-        points.append([round(x+a*(radius-t),6),round(y+b*(radius-t),6),round(z,6)])
+        r=radius-t
+        if inner and t>0:
+            # Beyond the inner surface keep the cutter parallel to the cavity.
+            f=min(1,t/d.wall)
+            u,v=inner[i]
+            x+=f*(u-x)
+            y+=f*(v-y)
+            r+=f*(d.corner-d.outer_inset)
+        points.append([round(x+a*r,6),round(y+b*r,6),round(z,6)])
     def strip(a,b):
         for i in range(nx):
             m=(i+1)%nx
@@ -486,7 +511,7 @@ def shared_relief(d,slope,guard,border=0):
     sides=[]
     tools=[]
     for angle,length,other in ((0,d.width,d.depth),(90,d.depth,d.width),(180,d.width,d.depth),(270,d.depth,d.width)):
-        span=length-2*d.outer_inset-1.6
+        span=panel_span(d,length)
         centres=[]
         if d.ribs:
             end=length/2-d.outer_inset-d.rib_width
@@ -632,7 +657,7 @@ def cutters(d,part,*,border=0):
                         top=min(top,front_height-16)
                     if d.handle and not lid:
                         top=min(top,front_height-18)
-                span=length-2*d.outer_inset-1.6
+                span=panel_span(d,length)
 
                 centres=[]
                 if d.ribs and (not lid or d.lid_ribs):
