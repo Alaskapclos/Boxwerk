@@ -22,13 +22,11 @@ def section(d):
     reserve=max(2,d.edge_bevel+1-d.floor,rim+1 if d.closure=='rim' else 0,26 if d.closure=='latch' else 0)
     if tip<reserve-1e-7:
         raise ValueError(f'Deckelform: Vorne bleiben zu wenig Wandhöhe. Absenkung auf höchstens {max(0,d.height-reserve):.2f} mm oder Winkel verkleinern.')
-    if d.seal:
-        raise ValueError('Deckelform: Für die TPU-Dichtung eine gerade Teilung wählen oder die Dichtung ausschalten.')
     if (d.closure=='rim' or d.guide) and (d.corner<.2 or d.shell_radius<.2 or min(d.width,d.depth)-2*max(d.corner,d.outer_inset)<1):
         raise ValueError('Deckelform: Für die Deckelzunge innen und außen mindestens 0,2 mm Radius und 1 mm gerade Seiten vorsehen.')
     # Quadratic fillets stop short of the end lands. Keep the hinge in a
     # horizontal region and make the snap rail turn only on the straight sides.
-    pad=max(d.corner,d.outer_inset)+.2 if d.closure=='rim' or d.guide else 0
+    pad=max(d.corner,d.outer_inset)+.2 if d.closure=='rim' or d.guide or d.seal else 0
     back=max(pad,d.hinge_diameter+1 if d.lid_style=='hinged' else 0)
     if rear<back or front<pad:
         raise ValueError(f'Deckelform: Einzug vorne auf mindestens {pad/d.depth:.3f} und hinten auf mindestens {back/d.depth:.3f} erhöhen, damit Rand und Scharnier Platz haben.')
@@ -53,6 +51,27 @@ def section(d):
     if d.closure=='rim' and d.rim_construction=='raised' and d.lid_style in ('loose','hinged'):
         result['raised']=raised_profiles(d,rim)
     return result
+
+
+def seal_path(points,pressed,gap):
+    """Intersect neighbouring offset lines to keep compression normal to the lid."""
+    from math import hypot
+    segments=[]
+    extra=0.
+    for (a,h),(b,k) in zip(points,points[1:]):
+        length=hypot(b-a,k-h)
+        extra+=length-(b-a)
+        segments.append(((h-k)/length,(b-a)/length))
+    bed=[]
+    for i,(y,z) in enumerate(points):
+        u,v=segments[max(0,i-1)]
+        x,t=segments[min(i,len(segments)-1)]
+        scale=pressed/(1+u*x+v*t)
+        p=[round(y+scale*(u+x),7),round(z-gap+scale*(v+t),7)]
+        if bed and p[0]-bed[-1][0]<.0001:
+            raise ValueError('TPU-Nut: Übergänge stärker runden, Absenkung oder Dichtungshöhe verkleinern.')
+        bed.append(p)
+    return dict(seal_bed=bed,seal_extra=round(extra,7))
 
 
 def raised_profiles(d,rim):

@@ -1165,7 +1165,8 @@ def seal_geometry(d):
     compressed=d.seal_height*(100-d.seal_squeeze)/100
     # Use the effective joint after layer rounding. Separate part heights
     # retain the fixed clearance, even with a stored custom rim setting.
-    gap=0 if d.lid_style=='loose' else (.6 if d.height_mode=='parts' else d.rim_joint_gap)
+    slope=lid_profile.section(d)
+    gap=slope['gap'] if slope else (0 if d.lid_style=='loose' else (.6 if d.height_mode=='parts' else d.rim_joint_gap))
     groove=round(compressed-gap,8)
     if web<.6-1e-8:
         raise ValueError(f'Für die Dichtungsnut mindestens {d.seal_slot+1.2:g} mm Wandstärke wählen oder die Nut verkleinern.')
@@ -1174,7 +1175,8 @@ def seal_geometry(d):
     if groove<.5 or groove>d.height/3:
         raise ValueError('Die Nuttiefe muss zwischen 0,5 mm und einem Drittel der Innenhöhe liegen. Dichtungshöhe oder Kompression ändern.')
     return dict(seal_snap_axis=3.55,seal_width=strip,seal_depth=groove,seal_web=round(web,8),
-                seal_pressed=round(compressed,8))
+                seal_pressed=round(compressed,8),
+                **(lid_profile.seal_path(slope['points'],compressed,gap) if slope and slope['drop'] else {}))
 
 
 def layer_size(mm, layer):

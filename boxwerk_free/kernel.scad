@@ -22,10 +22,10 @@ module rim(w, d, r, thickness, height) {
 
 // Both strips use the same rounded wall centreline. Cut the groove after
 // adding brackets so no hinge or catch can fill the channel again.
-module seal_band(b,h) {
-    rim(width+wall+b,depth+wall+b,(corner+shell_radius+b)/2,b,h);
+module seal_band(b,h,extra=0) {
+    rim(width+wall+b,depth+wall+b+extra,(corner+shell_radius+b)/2,b,h);
 }
-if(part==15 && seal) seal_band(seal_width,seal_height);
+if(part==15 && seal) seal_band(seal_width,seal_height,is_undef(seal_extra)?0:seal_extra);
 
 // Merge touching faces in the plane before extruding each wall height.
 // Overlap along the run only. The clear faces stay at their design coordinates.
@@ -433,7 +433,12 @@ module body_core() {
                 }
         }
     }
-    if(seal) translate([0,0,floor+height-seal_depth])
+    if(seal && !is_undef(seal_bed)) intersection() {
+        seal_band(seal_slot,floor+height+eps);
+        rotate([90,0,90]) linear_extrude(width+2*wall+2,center=true)
+            polygon(concat([for(p=seal_bed) [p[0],floor+height-p[1]]],
+                [[depth/2+wall+20,floor+height+1],[-depth/2-wall-20,floor+height+1]]));
+    } else if(seal) translate([0,0,floor+height-seal_depth])
         seal_band(seal_slot,seal_depth+eps);
     if(new_pin && !cone_snap && hinge_end_bevel>0) pin_entry_bevels(false);
     if(hinge_closed_rim) intersection() {
